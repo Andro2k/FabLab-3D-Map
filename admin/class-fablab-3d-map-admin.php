@@ -63,7 +63,9 @@ class Fablab_3d_Map_Admin {
 		if ( 'toplevel_page_' . $this->plugin_name !== $hook ) {
 			return;
 		}
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/fablab-3d-map-admin.css', array(), $this->version, 'all' );
+		$public = plugins_url( 'public/', __DIR__ );
+		wp_enqueue_style( $this->plugin_name, $public . 'css/fablab-3d-map-public.css', array(), $this->version );
+		wp_enqueue_style( $this->plugin_name . '-admin', plugin_dir_url( __FILE__ ) . 'css/fablab-3d-map-admin.css', array(), $this->version, 'all' );
 	}
 
 	/**
@@ -76,7 +78,8 @@ class Fablab_3d_Map_Admin {
 		if ( 'toplevel_page_' . $this->plugin_name !== $hook ) {
 			return;
 		}
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/fablab-3d-map-admin.js', array(), $this->version, true );
+		wp_enqueue_script( $this->plugin_name, plugins_url( 'public/js/fablab-3d-map-public.js', __DIR__ ), array(), $this->version, true );
+		wp_enqueue_script( $this->plugin_name . '-admin', plugin_dir_url( __FILE__ ) . 'js/fablab-3d-map-admin.js', array(), $this->version, true );
 	}
 
 	/**

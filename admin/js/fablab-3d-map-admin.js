@@ -3,12 +3,16 @@
 	'use strict';
 
 	const tema = document.getElementById( 'fablab-tema' );
-	const vista = document.getElementById( 'fablab-preview' );
-	if ( tema && vista ) {
+	if ( tema ) {
 		tema.addEventListener( 'change', function () {
-			const url = new URL( vista.src );
-			url.searchParams.set( 'tema', tema.value );
-			vista.src = url.toString();
+			document.querySelectorAll( 'iframe.fablab-3d-map' ).forEach( ( vista ) => {
+				const url = new URL( vista.src );
+				url.searchParams.set( 'tema', tema.value );
+				vista.src = url.toString();
+			} );
+			document.querySelectorAll( '.fablab-zonas' ).forEach( ( lista ) => {
+				lista.className = 'fablab-zonas fablab-zonas--' + tema.value;
+			} );
 		} );
 	}
 
@@ -30,7 +34,7 @@
 	}
 
 	document.querySelectorAll( '.fablab-copiar' ).forEach( ( boton ) => {
-		const campo = boton.closest( 'tr' ).querySelector( 'input' );
+		const campo = boton.parentElement.querySelector( 'input' );
 		boton.addEventListener( 'click', () => {
 			if ( navigator.clipboard && window.isSecureContext ) {
 				navigator.clipboard.writeText( campo.value ).then(
