@@ -18,7 +18,12 @@ $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3
 	<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 	<?php settings_errors(); ?>
 
-	<p>Copia este shortcode en cualquier página: <code>[fablab_mapa]</code></p>
+	<p><label for="fablab-shortcode">Pega este shortcode en cualquier página:</label></p>
+	<p>
+		<input type="text" id="fablab-shortcode" class="code" value="[fablab_mapa]" readonly>
+		<button type="button" id="fablab-copiar" class="button">Copiar</button>
+		<span id="fablab-copiado" role="status"></span>
+	</p>
 
 	<h2>Ajustes</h2>
 	<form method="post" action="options.php">
@@ -39,5 +44,5 @@ $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3
 	<?php do_action( 'fablab_3d_map_admin_updates' ); ?>
 
 	<h2>Vista previa</h2>
-	<iframe class="fablab-3d-map-preview" title="Vista previa del mapa" loading="lazy" src="<?php echo esc_url( plugins_url( 'public/viewer/mapa.html', dirname( __DIR__ ) . '/fablab-3d-map.php' ) ); ?>"></iframe>
+	<iframe class="fablab-3d-map-preview" title="Vista previa del mapa" loading="lazy" src="<?php echo esc_url( plugins_url( 'public/viewer/mapa.html?ver=' . $this->version, dirname( __DIR__ ) . '/fablab-3d-map.php' ) ); ?>"></iframe>
 </div>

@@ -18,7 +18,7 @@ Plugin de WordPress que muestra el mapa 3D del laboratorio FabLab EPN.
 
 ## Administración y actualizaciones
 
-El menú **FabLab Mapa** permite ajustar altura y esquinas, ver el mapa y comprobar actualizaciones. Las nuevas versiones salen de los Releases de este repositorio y se instalan desde **Plugins**.
+El menú **FabLab Mapa** permite copiar el shortcode, ajustar altura y esquinas, ver el mapa y comprobar actualizaciones. Las nuevas versiones salen de los Releases de este repositorio y se instalan desde **Plugins**.
 
 ## Desarrollo
 

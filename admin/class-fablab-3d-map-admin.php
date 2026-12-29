@@ -67,6 +67,19 @@ class Fablab_3d_Map_Admin {
 	}
 
 	/**
+	 * Carga el script solo en la pantalla del plugin.
+	 *
+	 * @since    1.2.0
+	 * @param    string $hook    Pantalla actual.
+	 */
+	public function enqueue_scripts( $hook ) {
+		if ( 'toplevel_page_' . $this->plugin_name !== $hook ) {
+			return;
+		}
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/fablab-3d-map-admin.js', array(), $this->version, true );
+	}
+
+	/**
 	 * Agrega el menú "FabLab Mapa".
 	 *
 	 * @since    1.1.0
