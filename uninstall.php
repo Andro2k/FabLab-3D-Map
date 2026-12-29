@@ -29,3 +29,6 @@
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
+
+delete_option( 'fablab_3d_map_options' );
+delete_site_transient( 'fablab_3d_map_release' );
