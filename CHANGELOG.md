@@ -2,7 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [1.1.0] - sin publicar
+## [Sin publicar]
+
+### Añadido
+- Botón para copiar el shortcode.
+
+### Corregido
+- La vista previa ya no reutiliza en caché un visor de otra versión.
+
+## [1.1.0] - 2026-12-28
 
 ### Añadido
 - Menú "FabLab Mapa" con ajustes y vista previa.
