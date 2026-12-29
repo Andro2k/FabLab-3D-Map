@@ -2,9 +2,10 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Sin publicar]
+## [1.2.0] - sin publicar
 
 ### Añadido
+- Tema claro, oscuro o automático para el mapa (ajuste y atributo `tema`).
 - Botón para copiar el shortcode.
 
 ### Corregido

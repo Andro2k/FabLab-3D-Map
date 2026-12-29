@@ -1,6 +1,16 @@
-/* Botón para copiar el shortcode. */
+/* Vista previa del tema y botón para copiar el shortcode. */
 ( function () {
 	'use strict';
+
+	const tema = document.getElementById( 'fablab-tema' );
+	const vista = document.getElementById( 'fablab-preview' );
+	if ( tema && vista ) {
+		tema.addEventListener( 'change', function () {
+			const url = new URL( vista.src );
+			url.searchParams.set( 'tema', tema.value );
+			vista.src = url.toString();
+		} );
+	}
 
 	const boton = document.getElementById( 'fablab-copiar' );
 	const campo = document.getElementById( 'fablab-shortcode' );

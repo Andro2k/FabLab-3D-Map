@@ -36,6 +36,10 @@ $checks = array(
 	'altura por defecto' => array( '', 'height:640px' ),
 	'altura indicada'    => array( array( 'altura' => '800' ), 'height:800px' ),
 	'altura mínima'      => array( array( 'altura' => 'abc' ), 'height:320px' ),
+	'tema por defecto'   => array( '', 'tema=oscuro' ),
+	'tema claro'         => array( array( 'tema' => 'claro' ), 'tema=claro' ),
+	'tema automático'    => array( array( 'tema' => 'auto' ), 'tema=auto' ),
+	'tema no válido'     => array( array( 'tema' => '"><x' ), 'tema=oscuro' ),
 );
 
 $failed = 0;

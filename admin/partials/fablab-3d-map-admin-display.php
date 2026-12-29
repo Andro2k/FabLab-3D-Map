@@ -13,6 +13,7 @@ defined( 'WPINC' ) || die;
 $fablab_3d_map_options = (array) get_option( 'fablab_3d_map_options', array() );
 $fablab_3d_map_height  = isset( $fablab_3d_map_options['altura'] ) ? $fablab_3d_map_options['altura'] : 640;
 $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3d_map_options['esquinas'] : 1;
+$fablab_3d_map_theme   = Fablab_3d_Map_Public::sanitize_tema( isset( $fablab_3d_map_options['tema'] ) ? $fablab_3d_map_options['tema'] : '' );
 ?>
 <div class="wrap">
 	<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
@@ -37,6 +38,16 @@ $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3
 				<th scope="row">Apariencia</th>
 				<td><label><input type="checkbox" name="fablab_3d_map_options[esquinas]" value="1" <?php checked( $fablab_3d_map_corners, 1 ); ?>> Esquinas redondeadas</label></td>
 			</tr>
+			<tr>
+				<th scope="row"><label for="fablab-tema">Tema del mapa</label></th>
+				<td>
+					<select id="fablab-tema" name="fablab_3d_map_options[tema]">
+						<option value="oscuro" <?php selected( $fablab_3d_map_theme, 'oscuro' ); ?>>Oscuro</option>
+						<option value="claro" <?php selected( $fablab_3d_map_theme, 'claro' ); ?>>Claro</option>
+						<option value="auto" <?php selected( $fablab_3d_map_theme, 'auto' ); ?>>Automático (según el dispositivo)</option>
+					</select>
+				</td>
+			</tr>
 		</table>
 		<?php submit_button( 'Guardar cambios' ); ?>
 	</form>
@@ -44,5 +55,5 @@ $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3
 	<?php do_action( 'fablab_3d_map_admin_updates' ); ?>
 
 	<h2>Vista previa</h2>
-	<iframe class="fablab-3d-map-preview" title="Vista previa del mapa" loading="lazy" src="<?php echo esc_url( plugins_url( 'public/viewer/mapa.html?ver=' . $this->version, dirname( __DIR__ ) . '/fablab-3d-map.php' ) ); ?>"></iframe>
+	<iframe id="fablab-preview" class="fablab-3d-map-preview" title="Vista previa del mapa" loading="lazy" src="<?php echo esc_url( plugins_url( 'public/viewer/mapa.html?ver=' . $this->version . '&tema=' . $fablab_3d_map_theme, dirname( __DIR__ ) . '/fablab-3d-map.php' ) ); ?>"></iframe>
 </div>
