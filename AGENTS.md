@@ -11,11 +11,15 @@ No adelantes trabajo de la fase 2 sin que se pida.
 
 ## Estructura
 
+Basada en el WordPress Plugin Boilerplate.
+
 ```
-fablab-mapa-3d.php      # Cabecera del plugin y arranque
+fablab-3d-map.php       # Cabecera del plugin y arranque
 uninstall.php           # Limpieza al desinstalar
-includes/               # Clases PHP (una por archivo)
-assets/js/  assets/css/ # Visor 3D
+includes/               # Núcleo y registro de hooks
+admin/                  # Panel de administración
+public/                 # Shortcode, estilos y visor (public/viewer/)
+languages/              # Traducciones
 tests/                  # Pruebas
 docs/                   # Documentación
 .github/workflows/      # CI y releases
@@ -24,13 +28,13 @@ docs/                   # Documentación
 ## Código
 
 - Sigue los WordPress Coding Standards (PHPCS con `WordPress`).
-- Usa el prefijo `fablab_mapa_` o el namespace `FablabMapa`.
+- Usa el prefijo `fablab_3d_map_` y clases `Fablab_3d_Map_*`.
 - Sanea toda entrada, escapa toda salida y verifica nonces y capacidades.
 - Toda ruta REST declara `permission_callback`.
 - Carga JS y CSS con `wp_enqueue_*`, solo en las páginas que usan el mapa.
 - No uses URLs ni IPs fijas: usa `plugins_url()` y `rest_url()`.
 - El mapa debe funcionar con ratón, teclado y pantalla táctil, sin bloquear el desplazamiento de la página en celular.
-- Los textos visibles van en español y son traducibles (dominio `fablab-mapa-3d`).
+- Los textos visibles van en español y son traducibles (dominio `fablab-3d-map`).
 
 ## Comandos
 
@@ -39,7 +43,7 @@ Estos scripts deben existir en `composer.json`:
 ```bash
 composer install
 composer lint    # phpcs
-composer test    # phpunit
+composer test    # pruebas en tests/
 ```
 
 Ejecútalos antes de dar una tarea por terminada. Si no puedes ejecutarlos, dilo.
@@ -47,6 +51,8 @@ Ejecútalos antes de dar una tarea por terminada. Si no puedes ejecutarlos, dilo
 ## Git
 
 - Nadie hace push directo a `main`; todo entra por pull request.
+- Un agente **con acceso directo** al repositorio hace él mismo el commit y el push a su rama.
+- Un agente **sin acceso directo** entrega únicamente archivos `.patch` (generados con `git format-patch`), que se aplican con `git am`.
 - Ramas: `feat/…`, `fix/…`, `docs/…`.
 - Commits con Conventional Commits.
 - Todo agente de IA que participe en un commit se firma como coautor. Al final del mensaje, después de una línea en blanco, agrega su propio trailer:
@@ -66,7 +72,7 @@ Ejecútalos antes de dar una tarea por terminada. Si no puedes ejecutarlos, dilo
 
 **`release.yml`**, al crear una etiqueta `v*`:
 - Verifica que la etiqueta coincida con `Version` en la cabecera del plugin y `Stable tag` en `readme.txt`.
-- Genera `fablab-mapa-3d.zip` sin `tests/`, `.github/` ni archivos de desarrollo.
+- Genera `fablab-3d-map.zip` sin `tests/`, `.github/` ni archivos de desarrollo.
 - Publica un GitHub Release con ese zip.
 
 Reglas:
