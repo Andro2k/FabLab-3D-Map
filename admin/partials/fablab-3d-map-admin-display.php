@@ -22,7 +22,7 @@ $fablab_3d_map_theme   = Fablab_3d_Map_Public::sanitize_tema( isset( $fablab_3d_
 	<p><label for="fablab-shortcode">Pega este shortcode en cualquier página:</label></p>
 	<p>
 		<input type="text" id="fablab-shortcode" class="code" value="[fablab_mapa]" readonly>
-		<button type="button" id="fablab-copiar" class="button">Copiar</button>
+		<button type="button" id="fablab-copiar" class="button"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> Copiar</button>
 		<span id="fablab-copiado" role="status"></span>
 	</p>
 
@@ -49,7 +49,7 @@ $fablab_3d_map_theme   = Fablab_3d_Map_Public::sanitize_tema( isset( $fablab_3d_
 				</td>
 			</tr>
 		</table>
-		<?php submit_button( 'Guardar cambios' ); ?>
+		<p class="submit"><button type="submit" class="button button-primary"><span class="dashicons dashicons-saved" aria-hidden="true"></span> Guardar cambios</button></p>
 	</form>
 
 	<?php do_action( 'fablab_3d_map_admin_updates' ); ?>

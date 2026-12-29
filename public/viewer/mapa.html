@@ -823,6 +823,8 @@
       background: var(--glass-bg-active); border-color: var(--border-active); color: var(--text-primary);
     }
     html[data-tema="claro"] .zone-chip.selected .chip-num { background: var(--text-primary); color: #ffffff; }
+    .chip-toggle, #btnFocusZone { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .ico { flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -878,9 +880,9 @@
         <!-- Controles de capas siempre a la mano bajo el visor -->
         <div class="viewport-controls">
           <div class="control-group" role="group" aria-label="Capas de visualización">
-            <button class="chip-toggle on" id="btnToggleLabels" type="button" aria-pressed="true">Etiquetas</button>
-            <button class="chip-toggle on" id="toggleWindows" type="button" aria-pressed="true">Ventanas</button>
-            <button class="chip-toggle on" id="toggleStructure" type="button" aria-pressed="true">Paredes</button>
+            <button class="chip-toggle on" id="btnToggleLabels" type="button" aria-pressed="true"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z"/><path d="M8 8h.01"/></svg>Etiquetas</button>
+            <button class="chip-toggle on" id="toggleWindows" type="button" aria-pressed="true"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg>Ventanas</button>
+            <button class="chip-toggle on" id="toggleStructure" type="button" aria-pressed="true"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v7M15 12v7"/></svg>Paredes</button>
           </div>
           <span class="viewport-hint">Clic en zona • Arrastra para rotar • Rueda o pellizco para zoom</span>
         </div>
@@ -923,7 +925,7 @@
 
           <div class="detail-actions">
             <button class="btn btn-icon" id="btnPrevZone" type="button" aria-label="Zona anterior" title="Anterior (←)">←</button>
-            <button class="btn btn-primary btn-grow" id="btnFocusZone" type="button">Enfocar esta zona</button>
+            <button class="btn btn-primary btn-grow" id="btnFocusZone" type="button"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Enfocar esta zona</button>
             <button class="btn btn-icon" id="btnNextZone" type="button" aria-label="Siguiente zona" title="Siguiente (→)">→</button>
           </div>
         </div>
