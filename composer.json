@@ -17,6 +17,9 @@
 	},
 	"scripts": {
 		"lint": "phpcs",
-		"test": "php tests/test-shortcode.php"
+		"test": [
+			"php tests/test-shortcode.php",
+			"php tests/test-updater.php"
+		]
 	}
 }
