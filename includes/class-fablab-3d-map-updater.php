@@ -145,7 +145,7 @@ class Fablab_3d_Map_Updater {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="fablab_3d_map_check">';
 		wp_nonce_field( 'fablab_3d_map_check' );
-		submit_button( 'Comprobar actualizaciones', 'secondary', 'submit', false );
+		echo '<button type="submit" class="button"><span class="dashicons dashicons-update" aria-hidden="true"></span> Comprobar actualizaciones</button>';
 		echo '</form>';
 	}
 }

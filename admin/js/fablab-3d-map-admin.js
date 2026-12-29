@@ -21,6 +21,11 @@
 
 	function avisar( copiado ) {
 		aviso.textContent = copiado ? '¡Copiado!' : 'Presiona Ctrl+C para copiar.';
+		if ( copiado ) {
+			const icono = boton.querySelector( '.dashicons' );
+			icono.classList.replace( 'dashicons-admin-page', 'dashicons-yes' );
+			setTimeout( () => icono.classList.replace( 'dashicons-yes', 'dashicons-admin-page' ), 2000 );
+		}
 	}
 
 	// navigator.clipboard solo existe en HTTPS o localhost.
