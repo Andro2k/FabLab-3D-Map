@@ -23,6 +23,12 @@ function plugin_dir_url( $file ) {
 function esc_url( $url ) {
 	return $url;
 }
+function esc_attr( $text ) {
+	return $text;
+}
+function esc_html( $text ) {
+	return $text;
+}
 function esc_attr__( $text ) {
 	return $text;
 }
@@ -42,7 +48,20 @@ $checks = array(
 	'tema no válido'     => array( array( 'tema' => '"><x' ), 'tema=oscuro' ),
 );
 
+$parts = array(
+	'plano'               => array( $plugin->render_plano( '' ), 'vista=plano' ),
+	'una zona'            => array( $plugin->render_zona( array( 'id' => 'pcs' ) ), 'vista=zona&zona=pcs' ),
+	'zona no válida'      => array( $plugin->render_zona( array( 'id' => 'x' ) ), 'id no válido' ),
+	'siete zonas'         => array( (string) substr_count( $plugin->render_zonas( '' ), '<li ' ), '7' ),
+	'visor y zonas 1.3.0' => array( file_get_contents( dirname( __DIR__ ) . '/public/viewer/mapa.html' ), 'zonas.js?ver=1.3.0' ),
+);
+
 $failed = 0;
+foreach ( $parts as $name => $part ) {
+	$ok      = false !== strpos( $part[0], $part[1] );
+	$failed += $ok ? 0 : 1;
+	echo ( $ok ? 'OK    ' : 'FALLA ' ) . $name . PHP_EOL;
+}
 foreach ( $checks as $name => $check ) {
 	$ok      = false !== strpos( $plugin->render_shortcode( $check[0] ), $check[1] );
 	$failed += $ok ? 0 : 1;

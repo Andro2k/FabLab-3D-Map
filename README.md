@@ -15,6 +15,16 @@ Plugin de WordPress que muestra el mapa 3D del laboratorio FabLab EPN.
 [fablab_mapa tema="claro"]
 ```
 
+Para mostrar solo una parte:
+
+| Shortcode | Muestra |
+|---|---|
+| `[fablab_plano]` | Solo el espacio 3D |
+| `[fablab_zonas]` | Tarjetas de las zonas, sin 3D |
+| `[fablab_zona id="fabricacion"]` | El 3D enfocado en una zona y su descripción |
+
+Los `id` son `fabricacion`, `ventanales`, `filamentos`, `reuniones`, `pcs`, `descanso` y `oficinas`. Todos admiten `tema`; los que muestran el 3D admiten además `altura`.
+
 `altura` se indica en píxeles (mínimo 320, por defecto 640). Nunca supera el 85 % del alto de la pantalla.
 
 `tema` admite `oscuro` (por defecto), `claro` o `auto` (según el dispositivo del visitante).

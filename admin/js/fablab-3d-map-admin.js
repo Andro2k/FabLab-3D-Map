@@ -12,14 +12,9 @@
 		} );
 	}
 
-	const boton = document.getElementById( 'fablab-copiar' );
-	const campo = document.getElementById( 'fablab-shortcode' );
 	const aviso = document.getElementById( 'fablab-copiado' );
-	if ( ! boton || ! campo || ! aviso ) {
-		return;
-	}
 
-	function avisar( copiado ) {
+	function avisar( boton, copiado ) {
 		aviso.textContent = copiado ? '¡Copiado!' : 'Presiona Ctrl+C para copiar.';
 		if ( copiado ) {
 			const icono = boton.querySelector( '.dashicons' );
@@ -29,16 +24,22 @@
 	}
 
 	// navigator.clipboard solo existe en HTTPS o localhost.
-	function copiarSinPortapapeles() {
+	function copiarSinPortapapeles( boton, campo ) {
 		campo.select();
-		avisar( document.execCommand( 'copy' ) );
+		avisar( boton, document.execCommand( 'copy' ) );
 	}
 
-	boton.addEventListener( 'click', function () {
-		if ( navigator.clipboard && window.isSecureContext ) {
-			navigator.clipboard.writeText( campo.value ).then( () => avisar( true ), copiarSinPortapapeles );
-		} else {
-			copiarSinPortapapeles();
-		}
+	document.querySelectorAll( '.fablab-copiar' ).forEach( ( boton ) => {
+		const campo = boton.closest( 'tr' ).querySelector( 'input' );
+		boton.addEventListener( 'click', () => {
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( campo.value ).then(
+					() => avisar( boton, true ),
+					() => copiarSinPortapapeles( boton, campo )
+				);
+			} else {
+				copiarSinPortapapeles( boton, campo );
+			}
+		} );
 	} );
 }() );

@@ -7,3 +7,15 @@
 .wrap .button .dashicons {
 	vertical-align: text-bottom;
 }
+
+.fablab-3d-map-shortcodes {
+	max-width: 800px;
+}
+
+.fablab-3d-map-shortcodes td {
+	vertical-align: middle;
+}
+
+.fablab-3d-map-shortcodes input {
+	max-width: 100%;
+}

@@ -14,17 +14,32 @@ $fablab_3d_map_options = (array) get_option( 'fablab_3d_map_options', array() );
 $fablab_3d_map_height  = isset( $fablab_3d_map_options['altura'] ) ? $fablab_3d_map_options['altura'] : 640;
 $fablab_3d_map_corners = isset( $fablab_3d_map_options['esquinas'] ) ? $fablab_3d_map_options['esquinas'] : 1;
 $fablab_3d_map_theme   = Fablab_3d_Map_Public::sanitize_tema( isset( $fablab_3d_map_options['tema'] ) ? $fablab_3d_map_options['tema'] : '' );
+$fablab_3d_map_codes   = array(
+	'[fablab_mapa]'  => 'Mapa completo',
+	'[fablab_plano]' => 'Solo el espacio 3D',
+	'[fablab_zonas]' => 'Tarjetas de las zonas',
+);
+foreach ( Fablab_3d_Map_Public::get_zonas() as $fablab_3d_map_zone ) {
+	$fablab_3d_map_codes[ '[fablab_zona id="' . $fablab_3d_map_zone['slug'] . '"]' ] = 'Zona: ' . $fablab_3d_map_zone['shortName'];
+}
 ?>
 <div class="wrap">
 	<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 	<?php settings_errors(); ?>
 
-	<p><label for="fablab-shortcode">Pega este shortcode en cualquier página:</label></p>
-	<p>
-		<input type="text" id="fablab-shortcode" class="code" value="[fablab_mapa]" readonly>
-		<button type="button" id="fablab-copiar" class="button"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> Copiar</button>
-		<span id="fablab-copiado" role="status"></span>
-	</p>
+	<h2>Shortcodes</h2>
+	<p>Pega en cada página solo la parte que necesites. <span id="fablab-copiado" role="status"></span></p>
+	<table class="widefat striped fablab-3d-map-shortcodes">
+		<tbody>
+			<?php foreach ( $fablab_3d_map_codes as $fablab_3d_map_code => $fablab_3d_map_label ) : ?>
+				<tr>
+					<td><?php echo esc_html( $fablab_3d_map_label ); ?></td>
+					<td><input type="text" class="code regular-text" value="<?php echo esc_attr( $fablab_3d_map_code ); ?>" aria-label="<?php echo esc_attr( $fablab_3d_map_label ); ?>" readonly></td>
+					<td><button type="button" class="button fablab-copiar"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> Copiar</button></td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
 
 	<h2>Ajustes</h2>
 	<form method="post" action="options.php">

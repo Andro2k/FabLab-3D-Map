@@ -3,7 +3,7 @@ Contributors: andro2k
 Tags: mapa, 3d, laboratorio
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,9 @@ Muestra el mapa 3D del laboratorio en cualquier página con el shortcode [fablab
 3. Agrega [fablab_mapa] en una página.
 
 == Changelog ==
+
+= 1.3.0 =
+* Shortcodes por partes: [fablab_plano], [fablab_zonas] y [fablab_zona].
 
 = 1.2.0 =
 * Tema claro, oscuro o automático y botón para copiar el shortcode.
