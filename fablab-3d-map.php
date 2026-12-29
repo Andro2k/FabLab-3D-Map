@@ -16,7 +16,7 @@
  * Plugin Name:       FabLab 3D Map
  * Plugin URI:        https://github.com/Andro2k/FabLab-3D-Map
  * Description:       Un plugin para mostrar en 3D los laboratorios del Fablab EPN
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Update URI:        https://github.com/Andro2k/FabLab-3D-Map
@@ -38,7 +38,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'FABLAB_3D_MAP_VERSION', '1.1.0' );
+define( 'FABLAB_3D_MAP_VERSION', '1.2.0' );
 
 /**
  * The code that runs during plugin activation.

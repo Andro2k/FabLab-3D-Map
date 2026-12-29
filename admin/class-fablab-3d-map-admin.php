@@ -110,6 +110,7 @@ class Fablab_3d_Map_Admin {
 		return array(
 			'altura'   => min( 2000, max( 320, absint( isset( $input['altura'] ) ? $input['altura'] : 640 ) ) ),
 			'esquinas' => empty( $input['esquinas'] ) ? 0 : 1,
+			'tema'     => Fablab_3d_Map_Public::sanitize_tema( isset( $input['tema'] ) ? $input['tema'] : '' ),
 		);
 	}
 

@@ -7,3 +7,13 @@
 	border-radius: 12px;
 	background: #111214;
 }
+
+.fablab-3d-map--claro {
+	background: #f8f9fa;
+}
+
+@media (prefers-color-scheme: light) {
+	.fablab-3d-map--auto {
+		background: #f8f9fa;
+	}
+}

@@ -12,9 +12,12 @@ Plugin de WordPress que muestra el mapa 3D del laboratorio FabLab EPN.
 ```
 [fablab_mapa]
 [fablab_mapa altura="800"]
+[fablab_mapa tema="claro"]
 ```
 
 `altura` se indica en píxeles (mínimo 320, por defecto 640). Nunca supera el 85 % del alto de la pantalla.
+
+`tema` admite `oscuro` (por defecto), `claro` o `auto` (según el dispositivo del visitante).
 
 ## Administración y actualizaciones
 

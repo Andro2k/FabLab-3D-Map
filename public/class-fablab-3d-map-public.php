@@ -72,7 +72,18 @@ class Fablab_3d_Map_Public {
 	}
 
 	/**
-	 * Devuelve el HTML del mapa. Atributo opcional: altura, en píxeles.
+	 * Devuelve un tema válido: oscuro, claro o auto.
+	 *
+	 * @since    1.2.0
+	 * @param    mixed $tema    Valor recibido.
+	 * @return   string
+	 */
+	public static function sanitize_tema( $tema ) {
+		return in_array( $tema, array( 'claro', 'auto' ), true ) ? $tema : 'oscuro';
+	}
+
+	/**
+	 * Devuelve el HTML del mapa. Atributos opcionales: altura (px) y tema.
 	 *
 	 * @since    1.0.0
 	 * @param    array|string $atts    Atributos del shortcode.
@@ -82,17 +93,27 @@ class Fablab_3d_Map_Public {
 		$options = (array) get_option( 'fablab_3d_map_options', array() );
 		$default = isset( $options['altura'] ) ? $options['altura'] : 640;
 		$corners = isset( $options['esquinas'] ) && ! $options['esquinas'] ? 'border-radius:0;' : '';
-		$atts    = shortcode_atts( array( 'altura' => $default ), $atts, 'fablab_mapa' );
+		$tema    = isset( $options['tema'] ) ? $options['tema'] : 'oscuro';
+		$atts    = shortcode_atts(
+			array(
+				'altura' => $default,
+				'tema'   => $tema,
+			),
+			$atts,
+			'fablab_mapa'
+		);
+		$tema    = self::sanitize_tema( $atts['tema'] );
 		$height  = max( 320, absint( $atts['altura'] ) );
 
 		wp_enqueue_style( $this->plugin_name );
 
 		return sprintf(
-			'<iframe class="fablab-3d-map" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx;%4$s"></iframe>',
-			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version ),
+			'<iframe class="fablab-3d-map fablab-3d-map--%5$s" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx;%4$s"></iframe>',
+			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version . '&tema=' . $tema ),
 			esc_attr__( 'Mapa 3D del laboratorio', 'fablab-3d-map' ),
 			$height,
-			$corners
+			$corners,
+			$tema
 		);
 	}
 }
