@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa 3D del Laboratorio</title>
+  <style>
+    /* =========================================================================
+       VARIABLES Y ESTILOS BASE - ESTÉTICA TÉCNICA OSCURA MINIMALISTA
+       ========================================================================= */
+    :root {
+      --bg-main: #111214;
+      --bg-card: #18191c;
+      --bg-card-hover: #1f2126;
+      --bg-elevated: #22242a;
+      --border-subtle: #2a2c30;
+      --border-active: #4a4e57;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --glass-shell-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 17, 20, 0.72) 100%);
+      --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+      --glass-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.06) 100%);
+      --glass-bg-active: linear-gradient(180deg, rgba(255, 255, 255, 0.21) 0%, rgba(255, 255, 255, 0.11) 100%);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-border-strong: rgba(255, 255, 255, 0.26);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.30);
+      --glass-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.36);
+      --glass-blur: blur(18px) saturate(145%);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f3238;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #434750;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL Y RESPONSIVO (SIN DESBORDAMIENTOS NI BUCLES DE RESIZE)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    /* Barra superior compacta en una sola fila */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 12px rgba(0, 0, 0, 0.24);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .pill-stat strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow);
+      color: rgba(243, 244, 246, 0.92);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      color: #ffffff;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--glass-bg-active);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow: var(--glass-shadow-active);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.27) 0%, rgba(255, 255, 255, 0.15) 100%);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .btn-grow {
+      flex: 1;
+    }
+
+    /* Grilla principal */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(320px, 390px);
+      gap: 12px;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    /* =========================================================================
+       PANEL IZQUIERDO: LIENZO 3D + BARRA DE CONTROLES INTEGRADA
+       ========================================================================= */
+    .viewport-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 440px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 0;
+      width: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #16181d 0%, #111214 75%);
+      cursor: grab;
+      touch-action: none;
+      overscroll-behavior: contain;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    /* Posicionamiento absoluto evita que el tamaño bitmap estire el contenedor */
+    canvas#sceneCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Capa de etiquetas 3D cristalinas con desenfoque real sobre el lienzo */
+    .labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .canvas-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 22, 26, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.36);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: rgba(243, 244, 246, 0.9);
+      transform: translate3d(-9999px, -9999px, 0);
+      will-change: transform;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .canvas-label.is-hovered {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.21) 0%, rgba(255, 255, 255, 0.09) 100%);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+    }
+
+    .canvas-label.is-selected {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.14) 100%);
+      border-color: rgba(255, 255, 255, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), 0 6px 16px rgba(0, 0, 0, 0.42);
+      color: #ffffff;
+    }
+
+    /* Telemetría compacta en esquina superior izquierda */
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud-chip {
+      background: var(--glass-shell-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: rgba(229, 231, 235, 0.85);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.30);
+    }
+
+    /* Controles flotantes de zoom y centrado en cápsula cristalina */
+    .zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--glass-shell-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.42);
+      z-index: 2;
+    }
+
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(243, 244, 246, 0.88);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .zoom-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .zoom-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Barra integrada de capas y controles de vista bajo el lienzo */
+    .viewport-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: #151619;
+      flex: 0 0 auto;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-shell-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.30);
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .chip-toggle:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .chip-toggle.on {
+      background: var(--glass-bg-active);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #f9fafb;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 2px 10px rgba(0, 0, 0, 0.26);
+    }
+
+    .viewport-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       PANEL DERECHO: SELECTOR COMPACTO DE ZONAS + DETALLE + ATAJOS
+       ========================================================================= */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    /* Selector compacto de zonas (chips envueltos en PC, carrusel horizontal en móvil) */
+    .zones-nav-card {
+      padding: 12px;
+    }
+
+    .zones-nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mono-dim {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .zones-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .zone-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px 0 4px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: rgba(209, 213, 219, 0.78);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .zone-chip:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .zone-chip .chip-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: rgba(243, 244, 246, 0.78);
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .zone-chip.selected {
+      background: var(--glass-bg-active);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: var(--glass-shadow-active);
+      color: #ffffff;
+    }
+
+    .zone-chip.selected .chip-num {
+      background: rgba(255, 255, 255, 0.88);
+      color: #111214;
+      font-weight: 700;
+    }
+
+    /* Tarjeta de detalle */
+    .detail-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-header {
+      margin-bottom: 10px;
+    }
+
+    .detail-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: rgba(243, 244, 246, 0.86);
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 9px 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .meta-value {
+      color: var(--text-primary);
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .detail-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 13px;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tarjeta sutil de atajos (solo escritorio) */
+    .shortcuts-card {
+      padding: 11px 14px;
+      margin-top: auto;
+    }
+
+    .shortcuts-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    kbd {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       ESCRITORIO: ENCUADRE FIJO 100dvh PARA EVITAR SCROLL Y ESTIRAMIENTOS
+       ========================================================================= */
+    @media (min-width: 981px) and (min-height: 620px) {
+      .app-shell {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .workspace {
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .side-panel {
+        overflow-y: auto;
+      }
+    }
+
+    /* =========================================================================
+       TABLET Y MÓVIL: CONTROLES EN UNA FILA Y ZONAS DESLIZABLES
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .app-shell {
+        padding: 8px;
+        gap: 8px;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        flex: none;
+        gap: 8px;
+      }
+      .viewport-card {
+        min-height: 0;
+      }
+      /* Altura acotada explícita: nunca se estira al hacer zoom */
+      .canvas-wrap {
+        flex: none;
+        height: clamp(275px, 44dvh, 410px);
+      }
+      .viewport-hint {
+        display: none;
+      }
+      .control-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .chip-toggle {
+        width: 100%;
+        height: 34px;
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
+      .zones-nav-card {
+        padding: 10px 10px 11px;
+      }
+      .zones-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .zones-strip::-webkit-scrollbar {
+        display: none;
+      }
+      .zone-chip {
+        height: 34px;
+        scroll-snap-align: start;
+      }
+      .side-panel {
+        gap: 8px;
+      }
+      .detail-card {
+        padding: 12px;
+      }
+      .detail-title {
+        font-size: 15px;
+      }
+      .shortcuts-card {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 8px 10px;
+      }
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .brand-text h1 {
+        font-size: 13px;
+      }
+      .brand-text p {
+        display: none;
+      }
+      .pill-stat {
+        height: 26px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .zoom-controls {
+        bottom: 10px;
+        right: 10px;
+        gap: 5px;
+      }
+      .zoom-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR COMPACTA -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mapa 3D del Laboratorio</h1>
+          <p>Vista isométrica interactiva del espacio</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Si en tu web usas el botón "← Volver al Tour", colócalo aquí como <a class="btn ..."> -->
+        <div class="pill-stat">
+          <strong id="zoneCount">7</strong> zonas
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="workspace">
+      <!-- COLUMNA IZQUIERDA: LIENZO 3D + CONTROLES INTEGRADOS -->
+      <section class="viewport-card" aria-label="Visor 3D del laboratorio">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="sceneCanvas"></canvas>
+          <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+
+          <div class="hud-overlay">
+            <div class="hud-chip" id="hudCoords">34° / 27° • 100%</div>
+          </div>
+
+          <div class="zoom-controls" aria-label="Controles de cámara">
+            <button class="zoom-btn" id="btnZoomIn" type="button" aria-label="Acercar" title="Acercar (+)">+</button>
+            <button class="zoom-btn" id="btnZoomOut" type="button" aria-label="Alejar" title="Alejar (−)">−</button>
+            <button class="zoom-btn" id="btnResetView" type="button" aria-label="Centrar vista" title="Centrar vista (R o doble clic)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controles de capas siempre a la mano bajo el visor -->
+        <div class="viewport-controls">
+          <div class="control-group" role="group" aria-label="Capas de visualización">
+            <button class="chip-toggle on" id="btnToggleLabels" type="button" aria-pressed="true">Etiquetas</button>
+            <button class="chip-toggle on" id="toggleWindows" type="button" aria-pressed="true">Ventanas</button>
+            <button class="chip-toggle on" id="toggleStructure" type="button" aria-pressed="true">Paredes</button>
+          </div>
+          <span class="viewport-hint">Clic en zona • Arrastra para rotar • Rueda o pellizco para zoom</span>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: SELECTOR COMPACTO + DETALLE -->
+      <aside class="side-panel">
+        <!-- Selector compacto de zonas (reemplaza la lista vertical larga) -->
+        <nav class="card zones-nav-card" aria-label="Selector rápido de zonas">
+          <div class="zones-nav-header">
+            <span>Zonas del espacio</span>
+            <span class="mono-dim" id="detailCounter">01 / 07</span>
+          </div>
+          <div class="zones-strip" id="zonesNav" role="tablist"></div>
+        </nav>
+
+        <!-- Tarjeta de detalle de la zona seleccionada -->
+        <div class="card detail-card" id="detailCard">
+          <div class="detail-header">
+            <div class="detail-badge">
+              <span id="detailCategory">Fabricación Digital</span>
+            </div>
+            <h2 class="detail-title" id="detailTitle">Área de Fabricación / Impresión 3D y Láser</h2>
+          </div>
+
+          <div class="detail-meta">
+            <div class="meta-row">
+              <span class="meta-label">Ubicación</span>
+              <span class="meta-value" id="detailLocation">Lado izquierdo junto a los ventanales</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Referencia</span>
+              <span class="meta-value" id="detailCoords" style="font-family: var(--font-mono);">X: -5.6m • Z: 2.5m</span>
+            </div>
+          </div>
+
+          <p class="detail-desc" id="detailDesc">
+            Mesas técnicas con cortadoras/impresoras grandes, ducto negro de extracción hacia la ventana, cajas de almacenamiento y equipos menores de apoyo.
+          </p>
+
+          <div class="detail-actions">
+            <button class="btn btn-icon" id="btnPrevZone" type="button" aria-label="Zona anterior" title="Anterior (←)">←</button>
+            <button class="btn btn-primary btn-grow" id="btnFocusZone" type="button">Enfocar esta zona</button>
+            <button class="btn btn-icon" id="btnNextZone" type="button" aria-label="Siguiente zona" title="Siguiente (→)">→</button>
+          </div>
+        </div>
+
+        <!-- Atajos rápidos (visible solo en escritorio) -->
+        <div class="card shortcuts-card" aria-hidden="true">
+          <div class="shortcuts-row">
+            <span class="kbd-item"><kbd>←</kbd><kbd>→</kbd> cambiar zona</span>
+            <span class="kbd-item"><kbd>R</kbd> centrar</span>
+            <span class="kbd-item"><kbd>+</kbd><kbd>−</kbd> zoom</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. DEFINICIÓN DE DATOS DEL LABORATORIO (7 Zonas - Abierto por arriba)
+         Dimensiones: X [-7, +7] (ancho 14), Z [-11, +11] (fondo 22), Y [0, 3.6]
+         Frente/entrada: Z positivo (+11). Fondo: Z negativo (-11).
+         ===================================================================== */
+      const ROOM = {
+        minX: -7, maxX: 7,
+        minZ: -11, maxZ: 11,
+        height: 3.6
+      };
+
+      const ZONES = [
+        {
+          id: 'fabrication',
+          num: '01',
+          shortName: 'Fabricación',
+          name: 'Área de Fabricación / Impresión 3D y Láser',
+          category: 'Fabricación Digital',
+          location: 'Lado izquierdo junto a los ventanales',
+          coordsLabel: 'X: -5.6m • Z: 2.5m',
+          desc: 'Mesas técnicas con cortadoras/impresoras grandes, ducto negro de extracción hacia la ventana, cajas de almacenamiento y equipos menores de apoyo.',
+          color: '#f59e0b',
+          fill: 'rgba(245, 158, 11, 0.10)',
+          focus: { x: -5.2, y: 1.0, z: 2.2, yaw: 0.92, pitch: 0.42, zoom: 1.32 },
+          labelPos: { x: -5.4, y: 2.35, z: 2.4 },
+          bounds: { minX: -6.8, maxX: -4.2, minY: 0, maxY: 2.2, minZ: -1.8, maxZ: 8.8 }
+        },
+        {
+          id: 'windows',
+          num: '02',
+          shortName: 'Ventanales',
+          name: 'Ventanales Laterales',
+          category: 'Iluminación Natural',
+          location: 'Pared izquierda completa (X = -7)',
+          coordsLabel: 'X: -7.0m • Z: 1.5m',
+          desc: 'Grandes ventanales corridos con marcos metálicos en la pared izquierda que brindan iluminación natural y vista hacia el exterior.',
+          color: '#38bdf8',
+          fill: 'rgba(56, 189, 248, 0.10)',
+          focus: { x: -6.4, y: 1.7, z: 1.5, yaw: 1.15, pitch: 0.30, zoom: 1.18 },
+          labelPos: { x: -6.9, y: 3.25, z: 1.5 },
+          bounds: { minX: -7.15, maxX: -6.5, minY: 0.8, maxY: 3.0, minZ: -4.8, maxZ: 9.2 }
+        },
+        {
+          id: 'filaments',
+          num: '03',
+          shortName: 'Filamentos',
+          name: 'Estación de Filamentos y Mesa Auxiliar',
+          category: 'Almacenamiento y Apoyo',
+          location: 'Izquierda media-fondo, junto a columna',
+          coordsLabel: 'X: -5.7m • Z: -4.2m',
+          desc: 'Estantería vertical de madera para carretes y materiales de impresión 3D ubicada junto a la columna, acompañada de mesa pequeña auxiliar y pared verde acento.',
+          color: '#4ade80',
+          fill: 'rgba(74, 222, 128, 0.10)',
+          focus: { x: -5.3, y: 1.1, z: -4.6, yaw: 0.78, pitch: 0.42, zoom: 1.40 },
+          labelPos: { x: -5.6, y: 2.5, z: -4.0 },
+          bounds: { minX: -6.95, maxX: -4.0, minY: 0, maxY: 2.6, minZ: -8.6, maxZ: -2.0 }
+        },
+        {
+          id: 'collab',
+          num: '04',
+          shortName: 'Reuniones',
+          name: 'Zona Central de Reuniones y Trabajo',
+          category: 'Reuniones y Diseño',
+          location: 'Centro-fondo del espacio',
+          coordsLabel: 'X: -0.4m • Z: -3.4m',
+          desc: 'Conjunto de mesas amplias con sillas distribuidas alrededor al centro-fondo para sesiones de trabajo colaborativo, reuniones y prototipado.',
+          color: '#60a5fa',
+          fill: 'rgba(96, 165, 250, 0.10)',
+          focus: { x: -0.4, y: 0.9, z: -3.2, yaw: 0.55, pitch: 0.52, zoom: 1.45 },
+          labelPos: { x: -0.4, y: 1.75, z: -3.2 },
+          bounds: { minX: -3.0, maxX: 2.4, minY: 0, maxY: 1.2, minZ: -5.8, maxZ: -1.0 }
+        },
+        {
+          id: 'pcs',
+          num: '05',
+          shortName: 'PCs / Fondo',
+          name: 'Área de Computadoras y Fondo Naranja',
+          category: 'Cómputo y Pared Acento',
+          location: 'Fondo de la sala (Z = -11)',
+          coordsLabel: 'X: -0.2m • Z: -9.2m',
+          desc: 'Pared del fondo en color naranja acento equipada con pantalla elevada, estaciones de trabajo con computadoras/PCs y repisas de almacenamiento.',
+          color: '#fb923c',
+          fill: 'rgba(251, 146, 60, 0.11)',
+          focus: { x: 0.0, y: 1.3, z: -8.8, yaw: 0.42, pitch: 0.36, zoom: 1.26 },
+          labelPos: { x: 0.0, y: 3.1, z: -10.5 },
+          bounds: { minX: -5.6, maxX: 5.8, minY: 0, maxY: 3.55, minZ: -11.0, maxZ: -6.4 }
+        },
+        {
+          id: 'lounge',
+          num: '06',
+          shortName: 'Descanso',
+          name: 'Zona de Estar y Descanso',
+          category: 'Recepción y Espera',
+          location: 'Primer plano derecha (X+, Z+)',
+          coordsLabel: 'X: 3.5m • Z: 6.2m',
+          desc: 'Sofá negro grande de 3 puestos, silla doble/banca de cuero negro, puf/beanbag oscuro en la esquina frontal derecha y mesita auxiliar.',
+          color: '#a78bfa',
+          fill: 'rgba(167, 139, 250, 0.10)',
+          focus: { x: 3.4, y: 0.8, z: 5.8, yaw: -0.55, pitch: 0.44, zoom: 1.35 },
+          labelPos: { x: 3.5, y: 1.85, z: 5.8 },
+          bounds: { minX: 0.8, maxX: 6.6, minY: 0, maxY: 1.3, minZ: 2.0, maxZ: 9.8 }
+        },
+        {
+          id: 'offices',
+          num: '07',
+          shortName: 'Oficinas',
+          name: 'Oficinas, Puertas y Acceso Lateral',
+          category: 'Administración',
+          location: 'Pared derecha completa (X = +7)',
+          coordsLabel: 'X: 6.2m • Z: -1.5m',
+          desc: 'Pared divisoria longitudinal con tabiques, puertas, ventanillas interiores, escritorio administrativo y archivadores.',
+          color: '#94a3b8',
+          fill: 'rgba(148, 163, 184, 0.09)',
+          focus: { x: 5.6, y: 1.3, z: -1.2, yaw: -0.82, pitch: 0.36, zoom: 1.25 },
+          labelPos: { x: 6.1, y: 2.55, z: -1.2 },
+          bounds: { minX: 4.5, maxX: 7.0, minY: 0, maxY: 3.4, minZ: -8.5, maxZ: 4.5 }
+        }
+      ];
+
+      /* =====================================================================
+         2. CONSTRUCCIÓN DE GEOMETRÍA WIREFRAME (Cajas, cilindros, líneas)
+         ===================================================================== */
+      const primitives = [];
+
+      function addBox(zoneId, layer, x, y, z, w, h, d, opts = {}) {
+        const x0 = x - w / 2, x1 = x + w / 2;
+        const y0 = y, y1 = y + h;
+        const z0 = z - d / 2, z1 = z + d / 2;
+        const verts = [
+          [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1],
+          [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]
+        ];
+        const edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7]
+        ];
+        const faces = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [2, 3, 7, 6],
+          [1, 2, 6, 5], [0, 3, 7, 4]
+        ];
+        primitives.push({
+          type: 'mesh',
+          zoneId, layer, verts, edges, faces,
+          stroke: opts.stroke || '#7b818f',
+          fill: opts.fill || null,
+          lineWidth: opts.lineWidth || 1,
+          dashed: !!opts.dashed
+        });
+      }
+
+      function addCylinder(zoneId, layer, cx, y0, cz, r, h, segs = 12, opts = {}) {
+        const verts = [];
+        const edges = [];
+        const faces = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          verts.push([cx + Math.cos(a) * r, y0, cz + Math.sin(a) * r]);
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          verts.push([cx + Math.cos(a) * r, y0 + h, cz + Math.sin(a) * r]);
+        }
+        for (let i = 0; i < segs; i++) {
+          const n = (i + 1) % segs;
+          edges.push([i, n], [i + segs, n + segs]);
+          if (i % 3 === 0) edges.push([i, i + segs]);
+        }
+        const topFace = [];
+        for (let i = 0; i < segs; i++) topFace.push(i + segs);
+        faces.push(topFace);
+
+        primitives.push({
+          type: 'mesh',
+          zoneId, layer, verts, edges, faces,
+          stroke: opts.stroke || '#7b818f',
+          fill: opts.fill || null,
+          lineWidth: opts.lineWidth || 1
+        });
+      }
+
+      function addLine(zoneId, layer, p1, p2, opts = {}) {
+        primitives.push({
+          type: 'line',
+          zoneId, layer, p1, p2,
+          stroke: opts.stroke || '#4a4e57',
+          lineWidth: opts.lineWidth || 1,
+          dashed: !!opts.dashed
+        });
+      }
+
+      function addPolyline(zoneId, layer, points, opts = {}) {
+        for (let i = 0; i < points.length - 1; i++) {
+          addLine(zoneId, layer, points[i], points[i + 1], opts);
+        }
+      }
+
+      // Helper: polígono rotado en el eje Y para muebles orientados
+      function addOrientedBox(zoneId, layer, cx, y0, cz, w, h, d, angleRad, opts = {}) {
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+        const hw = w / 2;
+        const hd = d / 2;
+        const local = [
+          [-hw, y0, -hd], [hw, y0, -hd], [hw, y0, hd], [-hw, y0, hd],
+          [-hw, y0 + h, -hd], [hw, y0 + h, -hd], [hw, y0 + h, hd], [-hw, y0 + h, hd]
+        ];
+        const verts = local.map(([lx, ly, lz]) => [
+          cx + lx * cos - lz * sin,
+          ly,
+          cz + lx * sin + lz * cos
+        ]);
+        const edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7]
+        ];
+        const faces = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [2, 3, 7, 6],
+          [1, 2, 6, 5], [0, 3, 7, 4]
+        ];
+        primitives.push({
+          type: 'mesh',
+          zoneId, layer, verts, edges, faces,
+          stroke: opts.stroke || '#7b818f',
+          fill: opts.fill || null,
+          lineWidth: opts.lineWidth || 1,
+          dashed: !!opts.dashed
+        });
+      }
+
+      // Helper: mesa con tablero fino y 4 patas
+      function addTable(zoneId, layer, cx, cz, w, h, d, opts = {}) {
+        const topThick = 0.06;
+        addBox(zoneId, layer, cx, h - topThick, cz, w, topThick, d, {
+          stroke: opts.stroke || '#9aa1b0',
+          fill: opts.fill || null,
+          lineWidth: opts.lineWidth || 1.05
+        });
+        const legOffX = w / 2 - 0.08;
+        const legOffZ = d / 2 - 0.08;
+        const legStroke = opts.legStroke || '#6c7280';
+        [
+          [cx - legOffX, cz - legOffZ],
+          [cx + legOffX, cz - legOffZ],
+          [cx + legOffX, cz + legOffZ],
+          [cx - legOffX, cz + legOffZ]
+        ].forEach(([lx, lz]) => {
+          addLine(zoneId, layer, [lx, 0, lz], [lx, h - topThick, lz], { stroke: legStroke, lineWidth: 1 });
+        });
+      }
+
+      // Helper: silla detallada orientada hacia un ángulo (respaldo en -Z local)
+      function addChair(zoneId, layer, cx, cz, angleRad, opts = {}) {
+        const stroke = opts.stroke || '#7b818f';
+        const seatY = 0.44;
+        const seatW = 0.44;
+        const seatD = 0.44;
+        // Asiento
+        addOrientedBox(zoneId, layer, cx, seatY, cz, seatW, 0.05, seatD, angleRad, { stroke });
+        // Respaldo (ligeramente hacia atrás en -Z local)
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+        const backDist = -0.19;
+        const bx = cx - backDist * sin;
+        const bz = cz + backDist * cos;
+        addOrientedBox(zoneId, layer, bx, seatY + 0.08, bz, seatW, 0.34, 0.05, angleRad, { stroke });
+        // 4 patas
+        const off = 0.17;
+        [[-off, -off], [off, -off], [off, off], [-off, off]].forEach(([lx, lz]) => {
+          const px = cx + lx * cos - lz * sin;
+          const pz = cz + lx * sin + lz * cos;
+          addLine(zoneId, layer, [px, 0, pz], [px, seatY, pz], { stroke: '#5d6370', lineWidth: 0.85 });
+        });
+      }
+
+      // Helper: cortadora láser detallada con tapa, ventana frontal y panel
+      function addLaserCutter(zoneId, layer, cx, y0, cz, w, h, d) {
+        // Chasis base
+        addBox(zoneId, layer, cx, y0, cz, w, h * 0.55, d, { stroke: '#9aa1b0' });
+        // Tapa superior ligeramente retraída
+        addBox(zoneId, layer, cx, y0 + h * 0.55, cz, w * 0.96, h * 0.45, d * 0.96, {
+          stroke: '#cbd5e1',
+          fill: 'rgba(245, 158, 11, 0.05)'
+        });
+        // Ventana de visualización en la cara frontal (+X, mirando al salón)
+        const fx = cx + w / 2 + 0.01;
+        addLine(zoneId, layer, [fx, y0 + h * 0.58, cz - d * 0.32], [fx, y0 + h * 0.58, cz + d * 0.32], { stroke: '#e5e7eb', lineWidth: 0.9 });
+        addLine(zoneId, layer, [fx, y0 + h * 0.9, cz - d * 0.32], [fx, y0 + h * 0.9, cz + d * 0.32], { stroke: '#e5e7eb', lineWidth: 0.9 });
+        addLine(zoneId, layer, [fx, y0 + h * 0.58, cz - d * 0.32], [fx, y0 + h * 0.9, cz - d * 0.32], { stroke: '#e5e7eb', lineWidth: 0.9 });
+        addLine(zoneId, layer, [fx, y0 + h * 0.58, cz + d * 0.32], [fx, y0 + h * 0.9, cz + d * 0.32], { stroke: '#e5e7eb', lineWidth: 0.9 });
+        // Panel de control lateral (+Z)
+        addBox(zoneId, layer, cx + w * 0.22, y0 + h * 0.35, cz + d / 2 + 0.01, 0.22, 0.14, 0.02, { stroke: '#f59e0b' });
+      }
+
+      // Helper: impresora 3D de escritorio tipo marco/pórtico
+      function add3DPrinter(zoneId, layer, cx, y0, cz, scale = 1) {
+        const w = 0.44 * scale;
+        const h = 0.50 * scale;
+        const d = 0.44 * scale;
+        // Base
+        addBox(zoneId, layer, cx, y0, cz, w, 0.08 * scale, d, { stroke: '#9aa1b0' });
+        // Cama caliente
+        addBox(zoneId, layer, cx, y0 + 0.09 * scale, cz, w * 0.72, 0.02 * scale, d * 0.72, { stroke: '#f59e0b' });
+        // Pórtico vertical (columnas)
+        addLine(zoneId, layer, [cx - w * 0.44, y0 + 0.08 * scale, cz], [cx - w * 0.44, y0 + h, cz], { stroke: '#cbd5e1', lineWidth: 1.1 });
+        addLine(zoneId, layer, [cx + w * 0.44, y0 + 0.08 * scale, cz], [cx + w * 0.44, y0 + h, cz], { stroke: '#cbd5e1', lineWidth: 1.1 });
+        addLine(zoneId, layer, [cx - w * 0.44, y0 + h, cz], [cx + w * 0.44, y0 + h, cz], { stroke: '#cbd5e1', lineWidth: 1.1 });
+        // Eje X / extrusor
+        addLine(zoneId, layer, [cx - w * 0.44, y0 + h * 0.6, cz], [cx + w * 0.44, y0 + h * 0.6, cz], { stroke: '#9aa1b0', lineWidth: 0.9 });
+        addBox(zoneId, layer, cx + 0.04 * scale, y0 + h * 0.54, cz, 0.09 * scale, 0.1 * scale, 0.09 * scale, { stroke: '#e5e7eb' });
+      }
+
+      function buildScene() {
+        primitives.length = 0;
+
+        // --- SUELO Y CUADRÍCULA TÉCNICA ---
+        const floorStroke = '#23262c';
+        for (let x = ROOM.minX; x <= ROOM.maxX; x += 2) {
+          addLine(null, 'structure', [x, 0, ROOM.minZ], [x, 0, ROOM.maxZ], { stroke: floorStroke, lineWidth: 0.75 });
+        }
+        for (let z = ROOM.minZ; z <= ROOM.maxZ; z += 2) {
+          addLine(null, 'structure', [ROOM.minX, 0, z], [ROOM.maxX, 0, z], { stroke: floorStroke, lineWidth: 0.75 });
+        }
+
+        // --- ESTRUCTURA PRINCIPAL DE LA SALA ---
+        // Borde del piso y paredes base
+        addLine(null, 'structure', [-7, 0, -11], [7, 0, -11], { stroke: '#4a4e57', lineWidth: 1.4 });
+        addLine(null, 'structure', [7, 0, -11], [7, 0, 11], { stroke: '#4a4e57', lineWidth: 1.4 });
+        addLine(null, 'structure', [7, 0, 11], [-7, 0, 11], { stroke: '#3a3d45', lineWidth: 1.1, dashed: true });
+        addLine(null, 'structure', [-7, 0, 11], [-7, 0, -11], { stroke: '#4a4e57', lineWidth: 1.4 });
+
+        // Columnas verticales
+        [[-7, -11], [7, -11], [7, 11], [-7, 11], [-7, 0], [7, 0], [-7, -5.5], [7, -5.5], [-7, 5.5], [7, 5.5]].forEach(([cx, cz]) => {
+          addLine(null, 'structure', [cx, 0, cz], [cx, ROOM.height, cz], { stroke: '#41454f', lineWidth: 1 });
+        });
+
+        // --- 02. VENTANALES LATERALES (X = -7) ---
+        addBox('windows', 'windows', -7, 1.0, 2.2, 0.12, 1.9, 13.8, { stroke: '#555b68', fill: 'rgba(56, 189, 248, 0.04)' });
+        for (let z = -3.8; z <= 8.2; z += 2.0) {
+          addLine('windows', 'windows', [-7, 1.0, z], [-7, 2.9, z], { stroke: '#4a4e57', lineWidth: 0.9 });
+        }
+        addLine('windows', 'windows', [-7, 1.95, -4.7], [-7, 1.95, 9.1], { stroke: '#3d424c', lineWidth: 0.7 });
+
+        // --- 01. ÁREA DE FABRICACIÓN / IMPRESIÓN 3D Y LÁSER (IZQUIERDA) ---
+        // Cajas de almacenamiento apiladas al frente izquierdo
+        addBox('fabrication', 'furniture', -6.0, 0, 7.8, 0.9, 0.55, 1.0);
+        addBox('fabrication', 'furniture', -6.0, 0.55, 7.6, 0.75, 0.45, 0.7);
+        addBox('fabrication', 'furniture', -6.1, 0, 6.7, 0.85, 0.65, 0.8);
+
+        // Mesa 1 con patas + cortadora láser grande orientada hacia el salón (+X)
+        addTable('fabrication', 'furniture', -5.6, 4.7, 1.3, 0.8, 2.1);
+        addLaserCutter('fabrication', 'furniture', -5.55, 0.8, 4.7, 1.0, 0.68, 1.48);
+
+        // Mueble bajo intermedio de madera
+        addBox('fabrication', 'furniture', -5.65, 0, 2.9, 1.0, 0.72, 1.2);
+        addLine('fabrication', 'furniture', [-5.15, 0.36, 2.3], [-5.15, 0.36, 3.5], { stroke: '#6c7280', lineWidth: 0.8 });
+
+        // Mesa 2 con patas + segunda cortadora láser grande
+        addTable('fabrication', 'furniture', -5.55, 1.0, 1.3, 0.8, 2.2);
+        addLaserCutter('fabrication', 'furniture', -5.5, 0.8, 1.0, 1.0, 0.72, 1.52);
+
+        // Ducto negro curvo de extracción saliendo hacia el ventanal
+        addCylinder('fabrication', 'furniture', -5.62, 1.5, 1.0, 0.09, 0.08, 10, { stroke: '#cbd5e1' });
+        addPolyline('fabrication', 'furniture', [
+          [-5.62, 1.55, 1.0],
+          [-5.78, 2.12, 1.04],
+          [-6.22, 2.52, 1.08],
+          [-6.86, 2.42, 1.08]
+        ], { stroke: '#e5e7eb', lineWidth: 2.3 });
+
+        // Mesa 3 con impresora 3D de escritorio y caja debajo
+        addTable('fabrication', 'furniture', -5.55, -1.0, 1.2, 0.78, 1.5);
+        add3DPrinter('fabrication', 'furniture', -5.55, 0.78, -1.0, 1.05);
+        addBox('fabrication', 'furniture', -5.55, 0, -0.85, 0.55, 0.45, 0.6);
+
+        // --- 03. ESTACIÓN DE FILAMENTOS Y MESA AUXILIAR ---
+        addTable('filaments', 'furniture', -5.55, -2.5, 1.05, 0.76, 1.2);
+        add3DPrinter('filaments', 'furniture', -5.55, 0.76, -2.5, 0.82);
+
+        // Estantería vertical alta de madera (rack de carretes de filamento)
+        addBox('filaments', 'furniture', -5.85, 0, -3.55, 0.75, 2.15, 0.75, { stroke: '#9aa1b0' });
+        for (let y = 0.45; y < 2.1; y += 0.4) {
+          addLine('filaments', 'furniture', [-6.22, y, -3.55], [-5.48, y, -3.55], { stroke: '#6c7280', lineWidth: 0.75 });
+          // Carretes de filamento sobre cada nivel
+          addCylinder('filaments', 'furniture', -5.85, y, -3.72, 0.11, 0.08, 10, { stroke: '#4ade80' });
+          addCylinder('filaments', 'furniture', -5.85, y, -3.38, 0.11, 0.08, 10, { stroke: '#9aa1b0' });
+        }
+
+        // Pared verde acento + mesa de trabajo larga con patas
+        addBox('filaments', 'furniture', -6.88, 0, -6.5, 0.16, 2.9, 4.4, { stroke: '#6ee7b7', fill: 'rgba(74, 222, 128, 0.08)' });
+        addTable('filaments', 'furniture', -5.75, -6.6, 1.2, 0.82, 2.6);
+        add3DPrinter('filaments', 'furniture', -5.8, 0.82, -7.1, 0.9);
+        addBox('filaments', 'furniture', -5.8, 0.82, -5.9, 0.45, 0.35, 0.5);
+
+        // --- 05. ÁREA DE COMPUTADORAS Y FONDO NARANJA (Z = -11) ---
+        addBox('pcs', 'furniture', 0.2, 0, -10.88, 11.4, 3.5, 0.18, { stroke: '#fdba74', fill: 'rgba(251, 146, 60, 0.08)' });
+        // Pantalla/monitor elevado en la pared naranja
+        addBox('pcs', 'furniture', -1.8, 1.9, -10.72, 1.5, 0.9, 0.1, { stroke: '#e5e7eb' });
+        // Estantería/archivador metálico a la derecha
+        addBox('pcs', 'furniture', 4.6, 0, -10.2, 1.5, 1.95, 0.75, { stroke: '#9aa1b0' });
+        addLine('pcs', 'furniture', [4.6, 0, -9.82], [4.6, 1.95, -9.82], { stroke: '#6c7280', lineWidth: 0.75 });
+        for (let y = 0.5; y < 1.9; y += 0.45) {
+          addLine('pcs', 'furniture', [3.85, y, -9.82], [5.35, y, -9.82], { stroke: '#6c7280', lineWidth: 0.7 });
+        }
+
+        // --- 04. ZONA CENTRAL DE REUNIONES Y TRABAJO (CENTRO-FONDO) ---
+        // Dos mesas redondas/ovaladas de reunión con base en cruz
+        const roundTables = [
+          { x: -1.25, z: -3.2, r: 1.15 },
+          { x: 0.95, z: -3.6, r: 1.05 }
+        ];
+        roundTables.forEach(({ x, z, r }) => {
+          addCylinder('collab', 'furniture', x, 0.72, z, r, 0.06, 18, { stroke: '#9aa1b0' });
+          addCylinder('collab', 'furniture', x, 0, z, 0.12, 0.72, 8, { stroke: '#6c7280' });
+          addLine('collab', 'furniture', [x - 0.55, 0.02, z], [x + 0.55, 0.02, z], { stroke: '#6c7280', lineWidth: 1.1 });
+          addLine('collab', 'furniture', [x, 0.02, z - 0.55], [x, 0.02, z + 0.55], { stroke: '#6c7280', lineWidth: 1.1 });
+        });
+
+        // Sillas orientadas exactamente hacia el centro de cada mesa
+        const chairs = [
+          { x: -2.6, z: -3.2, tx: -1.25, tz: -3.2 },
+          { x: -1.25, z: -4.55, tx: -1.25, tz: -3.2 },
+          { x: -1.25, z: -1.85, tx: -1.25, tz: -3.2 },
+          { x: -0.15, z: -2.5, tx: -1.25, tz: -3.2 },
+          { x: 0.95, z: -4.9, tx: 0.95, tz: -3.6 },
+          { x: 0.95, z: -2.35, tx: 0.95, tz: -3.6 },
+          { x: 2.2, z: -3.6, tx: 0.95, tz: -3.6 },
+          { x: 0.0, z: -4.4, tx: 0.95, tz: -3.6 }
+        ];
+        chairs.forEach(({ x, z, tx, tz }) => {
+          const angle = Math.atan2(tx - x, tz - z);
+          addChair('collab', 'furniture', x, z, angle, { stroke: '#7b818f' });
+        });
+
+        // Estaciones de computadoras frente al fondo naranja (mirando hacia -Z)
+        [-2.2, -0.2, 1.8].forEach((bx) => {
+          addTable('pcs', 'furniture', bx, -7.8, 1.65, 0.76, 0.85, { stroke: '#9aa1b0' });
+          // Monitores duales con base
+          addBox('pcs', 'furniture', bx - 0.36, 0.82, -7.95, 0.56, 0.38, 0.05, { stroke: '#cbd5e1' });
+          addBox('pcs', 'furniture', bx + 0.36, 0.82, -7.95, 0.56, 0.38, 0.05, { stroke: '#cbd5e1' });
+          addLine('pcs', 'furniture', [bx - 0.36, 0.76, -7.95], [bx - 0.36, 0.82, -7.95], { stroke: '#9aa1b0' });
+          addLine('pcs', 'furniture', [bx + 0.36, 0.76, -7.95], [bx + 0.36, 0.82, -7.95], { stroke: '#9aa1b0' });
+          // Teclado y torre PC
+          addBox('pcs', 'furniture', bx, 0.76, -7.58, 0.42, 0.02, 0.14, { stroke: '#6c7280' });
+          addBox('pcs', 'furniture', bx + 0.64, 0.76, -7.85, 0.22, 0.46, 0.44, { stroke: '#9aa1b0' });
+          // Silla de escritorio mirando hacia los monitores (-Z -> ángulo Math.PI)
+          addChair('pcs', 'furniture', bx, -6.92, Math.PI, { stroke: '#7b818f' });
+        });
+
+        // --- 06. ZONA DE ESTAR Y DESCANSO (FRENTE DERECHA) ---
+        // Sofá largo de cuero (3 puestos mirando hacia el salón -X)
+        addBox('lounge', 'furniture', 1.8, 0, 6.2, 1.0, 0.44, 3.0, { stroke: '#a1a7b3' });
+        addBox('lounge', 'furniture', 2.22, 0.44, 6.2, 0.18, 0.46, 3.0, { stroke: '#a1a7b3' });
+        addBox('lounge', 'furniture', 1.8, 0.44, 4.78, 1.0, 0.28, 0.18, { stroke: '#a1a7b3' });
+        addBox('lounge', 'furniture', 1.8, 0.44, 7.62, 1.0, 0.28, 0.18, { stroke: '#a1a7b3' });
+        // Divisiones de los 3 cojines
+        addLine('lounge', 'furniture', [1.3, 0.44, 5.7], [2.13, 0.44, 5.7], { stroke: '#6c7280', lineWidth: 0.85 });
+        addLine('lounge', 'furniture', [1.3, 0.44, 6.7], [2.13, 0.44, 6.7], { stroke: '#6c7280', lineWidth: 0.85 });
+
+        // Sillón doble negro (loveseat mirando hacia el frente +Z)
+        addBox('lounge', 'furniture', 4.35, 0, 5.1, 1.9, 0.44, 0.95, { stroke: '#a1a7b3' });
+        addBox('lounge', 'furniture', 4.35, 0.44, 4.7, 1.9, 0.48, 0.18, { stroke: '#a1a7b3' });
+        addLine('lounge', 'furniture', [4.35, 0.44, 4.78], [4.35, 0.44, 5.56], { stroke: '#6c7280', lineWidth: 0.9 });
+        addBox('lounge', 'furniture', 3.48, 0.44, 5.1, 0.18, 0.24, 0.92, { stroke: '#9aa1b0' });
+        addBox('lounge', 'furniture', 5.22, 0.44, 5.1, 0.18, 0.24, 0.92, { stroke: '#9aa1b0' });
+
+        // Puff / beanbag en esquina frontal derecha (dos niveles suaves)
+        addCylinder('lounge', 'furniture', 5.65, 0, 8.2, 0.85, 0.36, 12, { stroke: '#9aa1b0' });
+        addCylinder('lounge', 'furniture', 5.65, 0.36, 8.2, 0.58, 0.24, 12, { stroke: '#9aa1b0' });
+
+        // Escritorio pequeño rectangular detrás del sillón doble (con patas)
+        addTable('lounge', 'furniture', 4.2, 2.8, 1.75, 0.76, 0.95, { stroke: '#9aa1b0' });
+
+        // --- 07. OFICINAS, PUERTAS Y ACCESO LATERAL (PARED DERECHA, X = +7) ---
+        addBox('offices', 'furniture', 6.85, 0, -2.0, 0.16, 3.2, 13.0, { stroke: '#6c7280' });
+        // Puertas, marcos y manijas
+        [-5.2, -1.6, 1.8].forEach((dz) => {
+          addBox('offices', 'furniture', 6.72, 0, dz, 0.08, 2.25, 1.15, { stroke: '#94a3b8' });
+          addLine('offices', 'furniture', [6.66, 1.0, dz - 0.38], [6.66, 1.0, dz - 0.24], { stroke: '#e5e7eb', lineWidth: 1.4 });
+        });
+        // Escritorio administrativo con patas y silla orientada hacia la derecha
+        addTable('offices', 'furniture', 5.4, -4.6, 1.4, 0.76, 0.9, { stroke: '#9aa1b0' });
+        addChair('offices', 'furniture', 4.5, -4.6, Math.PI / 2, { stroke: '#7b818f' });
+        addBox('offices', 'furniture', 5.8, 0, -7.2, 0.85, 1.8, 1.2, { stroke: '#9aa1b0' });
+      }
+
+      /* =====================================================================
+         3. ESTADO DE LA APLICACIÓN Y CÁMARA 3D ORTOGRÁFICA
+         ===================================================================== */
+      const state = {
+        selectedId: 'fabrication',
+        hoveredId: null,
+        showLabels: true,
+        layers: {
+          windows: true,
+          structure: true
+        },
+        camera: {
+          yaw: 0.59,      // ~34°
+          pitch: 0.48,    // ~27° (vista abierta aérea/isométrica)
+          zoom: 1.0,
+          targetX: 0,
+          targetY: 1.0,
+          targetZ: -0.4
+        },
+        animTarget: null
+      };
+
+      const DEFAULT_CAM = {
+        yaw: 0.59,
+        pitch: 0.46,
+        zoom: 1.0,
+        targetX: 0,
+        targetY: 1.1,
+        targetZ: -0.4
+      };
+
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const labelsLayer = document.getElementById('labelsLayer');
+      const labelEls = new Map();
+
+      let width = 800;
+      let height = 500;
+      let baseScale = 24;
+      let lastCanvasW = 0;
+      let lastCanvasH = 0;
+      let lastDpr = 0;
+      let animFrameId = null;
+
+      function clampZoom(z) {
+        return Math.max(0.55, Math.min(2.5, z));
+      }
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const nextW = Math.round(rect.width);
+        const nextH = Math.round(rect.height);
+        const targetBufW = Math.round(nextW * dpr);
+        const targetBufH = Math.round(nextH * dpr);
+
+        width = nextW;
+        height = nextH;
+
+        if (targetBufW !== lastCanvasW || targetBufH !== lastCanvasH || dpr !== lastDpr) {
+          canvas.width = targetBufW;
+          canvas.height = targetBufH;
+          lastCanvasW = targetBufW;
+          lastCanvasH = targetBufH;
+          lastDpr = dpr;
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        baseScale = Math.min(width / 22.8, height / 16.0);
+        render();
+      }
+
+      function project(x, y, z) {
+        const c = state.camera;
+        const dx = x - c.targetX;
+        const dy = y - c.targetY;
+        const dz = z - c.targetZ;
+
+        const cosY = Math.cos(c.yaw);
+        const sinY = Math.sin(c.yaw);
+        const rx = dx * cosY - dz * sinY;
+        const rz = dx * sinY + dz * cosY;
+
+        const cosP = Math.cos(c.pitch);
+        const sinP = Math.sin(c.pitch);
+        const ry = dy * cosP - rz * sinP;
+        const depth = dy * sinP + rz * cosP;
+
+        const scale = baseScale * c.zoom;
+        return {
+          x: width * 0.5 + rx * scale,
+          y: height * 0.52 - ry * scale,
+          depth
+        };
+      }
+
+      function initLabelsLayer() {
+        if (!labelsLayer) return;
+        labelsLayer.innerHTML = '';
+        labelEls.clear();
+
+        ZONES.forEach(z => {
+          const el = document.createElement('span');
+          el.className = 'canvas-label';
+          el.textContent = z.num;
+          labelsLayer.appendChild(el);
+          labelEls.set(z.id, el);
+        });
+      }
+
+      /* =====================================================================
+         4. RENDERIZADO WIREFRAME TÉCNICO
+         ===================================================================== */
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        const zoneMap = Object.create(null);
+        ZONES.forEach(z => { zoneMap[z.id] = z; });
+
+        // Dibujar resaltado de piso translúcido para cada zona interactiva
+        ZONES.forEach(z => {
+          const isSelected = state.selectedId === z.id;
+          const isHovered = state.hoveredId === z.id;
+          if (!isSelected && !isHovered) return;
+
+          const b = z.bounds;
+          const yPlane = 0.02;
+          const pts = [
+            project(b.minX, yPlane, b.minZ),
+            project(b.maxX, yPlane, b.minZ),
+            project(b.maxX, yPlane, b.maxZ),
+            project(b.minX, yPlane, b.maxZ)
+          ];
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.closePath();
+          ctx.fillStyle = isSelected ? z.fill : 'rgba(255, 255, 255, 0.06)';
+          ctx.fill();
+          ctx.strokeStyle = isSelected ? z.color : 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = isSelected ? 1.4 : 1.0;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // Dibujar primitivas respetando capas
+        const visiblePrims = primitives.filter(p => {
+          if (p.layer === 'windows' && !state.layers.windows) return false;
+          if (p.layer === 'structure' && !state.layers.structure) return false;
+          return true;
+        });
+
+        // Ordenar por profundidad aproximada para rellenos sutiles
+        visiblePrims.forEach(p => {
+          if (p.type === 'line') {
+            const a = project(p.p1[0], p.p1[1], p.p1[2]);
+            const b = project(p.p2[0], p.p2[1], p.p2[2]);
+            const isSel = p.zoneId && p.zoneId === state.selectedId;
+            const isHov = p.zoneId && p.zoneId === state.hoveredId;
+            const z = p.zoneId ? zoneMap[p.zoneId] : null;
+
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = isSel ? z.color : (isHov ? '#e5e7eb' : p.stroke);
+            ctx.lineWidth = isSel ? Math.max(1.6, p.lineWidth * 1.25) : p.lineWidth;
+            if (p.dashed) ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            if (p.dashed) ctx.setLineDash([]);
+          } else if (p.type === 'mesh') {
+            const projVerts = p.verts.map(v => project(v[0], v[1], v[2]));
+            const isSel = p.zoneId && p.zoneId === state.selectedId;
+            const isHov = p.zoneId && p.zoneId === state.hoveredId;
+            const z = p.zoneId ? zoneMap[p.zoneId] : null;
+
+            // Relleno sutil si está seleccionado, en hover o tiene relleno base
+            if (p.fill || isSel || isHov) {
+              ctx.fillStyle = isSel ? z.fill : (isHov ? 'rgba(255,255,255,0.05)' : p.fill);
+              p.faces.forEach(f => {
+                ctx.beginPath();
+                ctx.moveTo(projVerts[f[0]].x, projVerts[f[0]].y);
+                for (let i = 1; i < f.length; i++) {
+                  ctx.lineTo(projVerts[f[i]].x, projVerts[f[i]].y);
+                }
+                ctx.closePath();
+                ctx.fill();
+              });
+            }
+
+            // Aristas wireframe
+            ctx.beginPath();
+            p.edges.forEach(([i, j]) => {
+              ctx.moveTo(projVerts[i].x, projVerts[i].y);
+              ctx.lineTo(projVerts[j].x, projVerts[j].y);
+            });
+            ctx.strokeStyle = isSel ? z.color : (isHov ? '#f3f4f6' : p.stroke);
+            ctx.lineWidth = isSel ? 1.45 : (isHov ? 1.2 : p.lineWidth);
+            if (p.dashed) ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            if (p.dashed) ctx.setLineDash([]);
+          }
+        });
+
+        // Etiquetas 3D cristalinas en capa superpuesta con desenfoque real
+        if (labelsLayer) {
+          labelsLayer.style.display = state.showLabels ? '' : 'none';
+          if (state.showLabels) {
+            ZONES.forEach(z => {
+              const el = labelEls.get(z.id);
+              if (!el) return;
+              const pt = project(z.labelPos.x, z.labelPos.y, z.labelPos.z);
+              el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+              el.classList.toggle('is-selected', state.selectedId === z.id);
+              el.classList.toggle('is-hovered', state.hoveredId === z.id);
+            });
+          }
+        }
+
+        // Actualizar HUD
+        const yawDeg = Math.round(((state.camera.yaw * 180 / Math.PI) % 360 + 360) % 360);
+        const pitchDeg = Math.round(state.camera.pitch * 180 / Math.PI);
+        const hud = document.getElementById('hudCoords');
+        if (hud) {
+          hud.textContent = `${yawDeg}° / ${pitchDeg}° • ${Math.round(state.camera.zoom * 100)}%`;
+        }
+      }
+
+      /* =====================================================================
+         5. ANIMACIÓN SUAVE DE CÁMARA
+         ===================================================================== */
+      function animateToCamera(target) {
+        state.animTarget = { ...target };
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = requestAnimationFrame(stepAnimation);
+      }
+
+      function stepAnimation() {
+        animFrameId = null;
+        if (!state.animTarget) return;
+        const t = state.animTarget;
+        const c = state.camera;
+        const k = 0.16;
+
+        c.yaw += (t.yaw - c.yaw) * k;
+        c.pitch += (t.pitch - c.pitch) * k;
+        c.zoom += (t.zoom - c.zoom) * k;
+        c.targetX += (t.targetX - c.targetX) * k;
+        c.targetY += (t.targetY - c.targetY) * k;
+        c.targetZ += (t.targetZ - c.targetZ) * k;
+
+        const dist =
+          Math.abs(t.yaw - c.yaw) +
+          Math.abs(t.pitch - c.pitch) +
+          Math.abs(t.zoom - c.zoom) +
+          Math.abs(t.targetX - c.targetX) +
+          Math.abs(t.targetY - c.targetY) +
+          Math.abs(t.targetZ - c.targetZ);
+
+        if (dist > 0.005) {
+          render();
+          animFrameId = requestAnimationFrame(stepAnimation);
+        } else {
+          Object.assign(c, t);
+          state.animTarget = null;
+          render();
+        }
+      }
+
+      /* =====================================================================
+         6. DETECCIÓN DE CLIC / HOVER EN EL MODELO 3D
+         ===================================================================== */
+      function pickZone(mouseX, mouseY) {
+        let bestId = null;
+        let bestDist = Infinity;
+
+        ZONES.forEach(z => {
+          const b = z.bounds;
+          const corners = [
+            project(b.minX, b.minY, b.minZ),
+            project(b.maxX, b.minY, b.minZ),
+            project(b.maxX, b.minY, b.maxZ),
+            project(b.minX, b.minY, b.maxZ),
+            project(b.minX, b.maxY, b.minZ),
+            project(b.maxX, b.maxY, b.minZ),
+            project(b.maxX, b.maxY, b.maxZ),
+            project(b.minX, b.maxY, b.maxZ)
+          ];
+          const xs = corners.map(c => c.x);
+          const ys = corners.map(c => c.y);
+          const minX = Math.min(...xs), maxX = Math.max(...xs);
+          const minY = Math.min(...ys), maxY = Math.max(...ys);
+
+          // Prioridad a la etiqueta numérica
+          if (state.showLabels) {
+            const lp = project(z.labelPos.x, z.labelPos.y, z.labelPos.z);
+            const dLabel = Math.hypot(mouseX - lp.x, mouseY - lp.y);
+            if (dLabel < 18) {
+              bestId = z.id;
+              bestDist = -1;
+              return;
+            }
+          }
+
+          if (mouseX >= minX && mouseX <= maxX && mouseY >= minY && mouseY <= maxY) {
+            const cx = (minX + maxX) / 2;
+            const cy = (minY + maxY) / 2;
+            const d = Math.hypot(mouseX - cx, mouseY - cy);
+            if (d < bestDist) {
+              bestDist = d;
+              bestId = z.id;
+            }
+          }
+        });
+
+        return bestId;
+      }
+
+      /* =====================================================================
+         7. SINCRONIZACIÓN DE INTERFAZ (SELECTOR COMPACTO + DETALLE)
+         ===================================================================== */
+      function renderZonesNav() {
+        const nav = document.getElementById('zonesNav');
+        if (!nav) return;
+        nav.innerHTML = '';
+
+        ZONES.forEach(z => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.className = 'zone-chip' + (state.selectedId === z.id ? ' selected' : '');
+          btn.dataset.id = z.id;
+          btn.title = z.name;
+          btn.innerHTML = `
+            <span class="chip-num">${z.num}</span>
+            <span>${z.shortName || z.name}</span>
+          `;
+          btn.addEventListener('click', () => selectZone(z.id, true));
+          btn.addEventListener('mouseenter', () => {
+            state.hoveredId = z.id;
+            render();
+          });
+          btn.addEventListener('mouseleave', () => {
+            state.hoveredId = null;
+            render();
+          });
+          nav.appendChild(btn);
+        });
+      }
+
+      function updateDetailPanel() {
+        const idx = Math.max(0, ZONES.findIndex(item => item.id === state.selectedId));
+        const z = ZONES[idx] || ZONES[0];
+
+        document.getElementById('detailCategory').textContent = z.category;
+        document.getElementById('detailTitle').textContent = z.name;
+        document.getElementById('detailLocation').textContent = z.location;
+        document.getElementById('detailCoords').textContent = z.coordsLabel;
+        document.getElementById('detailDesc').textContent = z.desc;
+
+        const counter = document.getElementById('detailCounter');
+        if (counter) {
+          counter.textContent = `${z.num} / ${String(ZONES.length).padStart(2, '0')}`;
+        }
+
+        const nav = document.getElementById('zonesNav');
+        let activeChip = null;
+        document.querySelectorAll('.zone-chip').forEach(el => {
+          const isSel = el.dataset.id === z.id;
+          el.classList.toggle('selected', isSel);
+          el.setAttribute('aria-selected', String(isSel));
+          if (isSel) activeChip = el;
+        });
+
+        // Solo desplaza horizontalmente el carrusel en pantallas estrechas
+        if (activeChip && nav && nav.scrollWidth > nav.clientWidth + 2) {
+          const targetLeft = activeChip.offsetLeft - (nav.clientWidth - activeChip.offsetWidth) / 2;
+          nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      }
+
+      function selectZone(id, focus = false) {
+        state.selectedId = id;
+        updateDetailPanel();
+        if (focus) {
+          const z = ZONES.find(item => item.id === id);
+          if (z) {
+            animateToCamera({
+              yaw: z.focus.yaw,
+              pitch: z.focus.pitch,
+              zoom: z.focus.zoom,
+              targetX: z.focus.x,
+              targetY: z.focus.y,
+              targetZ: z.focus.z
+            });
+          }
+        } else {
+          render();
+        }
+      }
+
+      /* =====================================================================
+         8. EVENTOS DE MOUSE / TÁCTIL (ÓRBITA + PELLIZCO) Y CONTROLES
+         ===================================================================== */
+      const activePointers = new Map();
+      let dragging = false;
+      let moved = false;
+      let wasPinching = false;
+      let lastX = 0;
+      let lastY = 0;
+      let lastPinchDist = 0;
+      let lastTapTime = 0;
+
+      function getPinchDistance() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        state.animTarget = null;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+        if (activePointers.size === 1) {
+          dragging = true;
+          moved = false;
+          wasPinching = false;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        } else if (activePointers.size === 2) {
+          dragging = false;
+          wasPinching = true;
+          moved = true;
+          lastPinchDist = getPinchDistance();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Pellizco con 2 dedos para zoom fluido dentro del visor 3D
+        if (activePointers.size >= 2) {
+          const dist = getPinchDistance();
+          if (lastPinchDist > 8 && dist > 8) {
+            state.camera.zoom = clampZoom(state.camera.zoom * (dist / lastPinchDist));
+            render();
+          }
+          lastPinchDist = dist;
+          return;
+        }
+
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+
+          state.camera.yaw -= dx * 0.0075;
+          state.camera.pitch = Math.max(0.14, Math.min(1.28, state.camera.pitch + dy * 0.0065));
+          lastX = e.clientX;
+          lastY = e.clientY;
+          render();
+        } else if (e.pointerType === 'mouse') {
+          const hit = pickZone(mx, my);
+          if (hit !== state.hoveredId) {
+            state.hoveredId = hit;
+            canvasWrap.style.cursor = hit ? 'pointer' : 'grab';
+            render();
+          }
+        }
+      });
+
+      function handlePointerEnd(e) {
+        const wasSingle = activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          lastX = remaining.x;
+          lastY = remaining.y;
+          dragging = true;
+          lastPinchDist = 0;
+          return;
+        }
+
+        if (wasSingle && dragging && !moved && !wasPinching) {
+          const rect = canvas.getBoundingClientRect();
+          const hit = pickZone(e.clientX - rect.left, e.clientY - rect.top);
+          if (hit) {
+            selectZone(hit, false);
+            lastTapTime = 0;
+          } else {
+            // Doble clic / doble toque en espacio libre centra la vista
+            const now = Date.now();
+            if (now - lastTapTime < 300) {
+              animateToCamera(DEFAULT_CAM);
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+            }
+          }
+        }
+
+        if (activePointers.size === 0) {
+          dragging = false;
+          wasPinching = false;
+          lastPinchDist = 0;
+        }
+      }
+
+      canvas.addEventListener('pointerup', handlePointerEnd);
+      canvas.addEventListener('pointercancel', handlePointerEnd);
+      canvas.addEventListener('pointerleave', () => {
+        if (!dragging && state.hoveredId) {
+          state.hoveredId = null;
+          render();
+        }
+      });
+
+      // Bloquea el gesto nativo de pellizco sobre el visor en iOS Safari
+      ['gesturestart', 'gesturechange'].forEach(evt => {
+        canvasWrap.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.animTarget = null;
+        const delta = e.deltaY > 0 ? 0.92 : 1.08;
+        state.camera.zoom = clampZoom(state.camera.zoom * delta);
+        render();
+      }, { passive: false });
+
+      // Botones de cámara y navegación
+      document.getElementById('btnResetView').addEventListener('click', () => {
+        animateToCamera(DEFAULT_CAM);
+      });
+
+      document.getElementById('btnToggleLabels').addEventListener('click', (e) => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.classList.toggle('on', state.showLabels);
+        e.currentTarget.setAttribute('aria-pressed', String(state.showLabels));
+        render();
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.animTarget = null;
+        state.camera.zoom = clampZoom(state.camera.zoom * 1.15);
+        render();
+      });
+
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.animTarget = null;
+        state.camera.zoom = clampZoom(state.camera.zoom * 0.87);
+        render();
+      });
+
+      document.getElementById('btnFocusZone').addEventListener('click', () => {
+        selectZone(state.selectedId, true);
+      });
+
+      function stepZone(offset) {
+        const idx = ZONES.findIndex(z => z.id === state.selectedId);
+        const next = ZONES[(idx + offset + ZONES.length) % ZONES.length];
+        selectZone(next.id, true);
+      }
+
+      document.getElementById('btnPrevZone').addEventListener('click', () => stepZone(-1));
+      document.getElementById('btnNextZone').addEventListener('click', () => stepZone(1));
+
+      function bindLayerToggle(btnId, key) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          state.layers[key] = !state.layers[key];
+          btn.classList.toggle('on', state.layers[key]);
+          btn.setAttribute('aria-pressed', String(state.layers[key]));
+          render();
+        });
+      }
+
+      bindLayerToggle('toggleWindows', 'windows');
+      bindLayerToggle('toggleStructure', 'structure');
+
+      // Atajos de teclado prácticos en PC
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepZone(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepZone(-1);
+        } else if (e.key === 'r' || e.key === 'R') {
+          animateToCamera(DEFAULT_CAM);
+        } else if (e.key === '+' || e.key === '=') {
+          state.animTarget = null;
+          state.camera.zoom = clampZoom(state.camera.zoom * 1.15);
+          render();
+        } else if (e.key === '-' || e.key === '_') {
+          state.animTarget = null;
+          state.camera.zoom = clampZoom(state.camera.zoom * 0.87);
+          render();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      try {
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => resizeCanvas()).observe(canvasWrap);
+        }
+      } catch (_) {}
+
+      // Inicialización
+      buildScene();
+      initLabelsLayer();
+      renderZonesNav();
+      updateDetailPanel();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>

@@ -55,49 +55,42 @@ class Fablab_3d_Map_Public {
 	}
 
 	/**
-	 * Register the stylesheets for the public-facing side of the site.
+	 * Registra los estilos; se cargan solo cuando se usa el shortcode.
 	 *
 	 * @since    1.0.0
 	 */
-	public function enqueue_styles() {
-
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Fablab_3d_Map_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Fablab_3d_Map_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
-
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/fablab-3d-map-public.css', array(), $this->version, 'all' );
-
+	public function register_styles() {
+		wp_register_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/fablab-3d-map-public.css', array(), $this->version, 'all' );
 	}
 
 	/**
-	 * Register the JavaScript for the public-facing side of the site.
+	 * Registra el shortcode [fablab_mapa].
 	 *
 	 * @since    1.0.0
 	 */
-	public function enqueue_scripts() {
+	public function register_shortcode() {
+		add_shortcode( 'fablab_mapa', array( $this, 'render_shortcode' ) );
+	}
 
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Fablab_3d_Map_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Fablab_3d_Map_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+	/**
+	 * Devuelve el HTML del mapa. Atributo opcional: altura, en píxeles.
+	 *
+	 * @since    1.0.0
+	 * @param    array|string $atts    Atributos del shortcode.
+	 * @return   string
+	 */
+	public function render_shortcode( $atts ) {
+		$atts   = shortcode_atts( array( 'altura' => 640 ), $atts, 'fablab_mapa' );
+		$height = max( 320, absint( $atts['altura'] ) );
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/fablab-3d-map-public.js', array( 'jquery' ), $this->version, false );
+		wp_enqueue_style( $this->plugin_name );
 
+		return sprintf(
+			'<iframe class="fablab-3d-map" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx"></iframe>',
+			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version ),
+			esc_attr__( 'Mapa 3D del laboratorio', 'fablab-3d-map' ),
+			$height
+		);
 	}
 
 }
