@@ -97,6 +97,10 @@ Reglas:
 - Las funciones y hooks públicos llevan PHPDoc.
 - No documentes funciones que todavía no existen.
 
+## Registro de agentes
+
+Antes de empezar, lee `docs/agentes.md` y usa tu alias. Al terminar cada tarea, agrega una fila a la bitácora con lo que hiciste, cómo lo verificaste y lo que queda pendiente.
+
 ## Definición de terminado
 
 - [ ] Lint y pruebas pasan en CI.
