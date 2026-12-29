@@ -30,7 +30,5 @@ class Fablab_3d_Map_Activator {
 	 * @since    1.0.0
 	 */
 	public static function activate() {
-
 	}
-
 }

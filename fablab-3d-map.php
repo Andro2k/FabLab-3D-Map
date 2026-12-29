@@ -77,6 +77,5 @@ function run_fablab_3d_map() {
 
 	$plugin = new Fablab_3d_Map();
 	$plugin->run();
-
 }
 run_fablab_3d_map();
