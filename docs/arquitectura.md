@@ -4,9 +4,23 @@ El shortcode `[fablab_mapa]` (`public/class-fablab-3d-map-public.php`) inserta u
 
 **Decisión:** usar un iframe para aislar los estilos y scripts del visor de los del tema, sin reescribirlo. La separación entre datos y visor queda para la fase 2.
 
-Los datos de las zonas viven en `public/viewer/zonas.js`: el visor lo carga como script y `get_zonas()` lee el mismo JSON desde PHP. Al cambiar de versión hay que actualizar el `?ver=` de ese script en `mapa.html` (una prueba lo comprueba). Las vistas parciales usan `?vista=plano` o `?vista=zona&zona=`.
+## Visor
 
-El tema llega al visor por la URL (`?tema=`). En tema claro, los colores del lienzo se derivan de los oscuros con la función `tinta()`.
+| Archivo (`public/viewer/`) | Responsabilidad |
+|---|---|
+| `zonas.js` | Datos de las zonas; `get_zonas()` lee el mismo JSON desde PHP |
+| `escena.js` | Geometría del laboratorio (las paredes llevan `wall: true`) |
+| `pintor.js` | Dibujo: `window.fablabPintar(ctx, escena)`; se puede sustituir sin tocar lo demás |
+| `mapa.js` | Cámara, interacción y paneles |
+| `mapa.css` | Estilos y vistas parciales |
+
+Al cambiar de versión hay que actualizar los `?ver=` de `mapa.html` (una prueba lo comprueba). Las vistas parciales usan `?vista=plano`, `controles`, `selector` o `zona&zona=`. El tema llega por `?tema=`.
+
+El pintor ordena las caras por profundidad (algoritmo del pintor). Las paredes del fondo se dibujan antes que los muebles y las del frente después, translúcidas. Dos piezas que se atraviesan pueden ordenarse mal.
+
+## Sincronización entre bloques
+
+Cada iframe avisa con `postMessage` la zona elegida; `public/js/fablab-3d-map-public.js` la reenvía a los demás de la página y ajusta la altura de controles y selector. Ambos lados comprueban el remitente.
 
 ## Actualizaciones
 

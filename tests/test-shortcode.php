@@ -17,6 +17,7 @@ function absint( $value ) {
 	return abs( (int) $value );
 }
 function wp_enqueue_style( $handle ) {}
+function wp_enqueue_script( $handle ) {}
 function plugin_dir_url( $file ) {
 	return 'https://example.test/plugin/public/';
 }
@@ -53,8 +54,16 @@ $parts = array(
 	'una zona'            => array( $plugin->render_zona( array( 'id' => 'pcs' ) ), 'vista=zona&zona=pcs' ),
 	'zona no válida'      => array( $plugin->render_zona( array( 'id' => 'x' ) ), 'id no válido' ),
 	'siete zonas'         => array( (string) substr_count( $plugin->render_zonas( '' ), '<li ' ), '7' ),
-	'visor y zonas 1.3.0' => array( file_get_contents( dirname( __DIR__ ) . '/public/viewer/mapa.html' ), 'zonas.js?ver=1.3.0' ),
+	'controles'           => array( $plugin->render_controles( '' ), 'vista=controles' ),
+	'selector'            => array( $plugin->render_selector( '' ), 'vista=selector' ),
+	'selector se ajusta'  => array( $plugin->render_selector( '' ), 'data-ajustar' ),
+	'altura fija'         => array( $plugin->render_selector( array( 'altura' => '200' ) ), 'height:200px' ),
 );
+
+$viewer = file_get_contents( dirname( __DIR__ ) . '/public/viewer/mapa.html' );
+foreach ( array( 'mapa.css', 'zonas.js', 'escena.js', 'pintor.js', 'mapa.js' ) as $asset ) {
+	$parts[ 'versión de ' . $asset ] = array( $viewer, $asset . '?ver=1.4.0' );
+}
 
 $failed = 0;
 foreach ( $parts as $name => $part ) {

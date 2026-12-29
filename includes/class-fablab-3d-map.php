@@ -186,6 +186,7 @@ class Fablab_3d_Map {
 		$plugin_public = new Fablab_3d_Map_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'register_styles' );
+		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'register_scripts' );
 		$this->loader->add_action( 'init', $plugin_public, 'register_shortcode' );
 	}
 
