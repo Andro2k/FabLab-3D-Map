@@ -17,6 +17,7 @@ Una fila por tarea, la más reciente arriba. Incluye lo que no se probó.
 
 | Fecha | Alias | Cambio | Verificación | Pendiente |
 |---|---|---|---|---|
+| 2026-12-28 | Claude-D | Shortcodes por partes y datos de zonas en `zonas.js` (1.3.0) | Lint, pruebas y capturas de las vistas en Chromium | Probar en WordPress y celular |
 | 2026-12-28 | Claude-D | Iconos en los botones del panel y del mapa | Lint, pruebas y captura del visor en Chromium | Ver el panel en WordPress |
 | 2026-12-28 | Claude-D | Tema claro, oscuro y automático en el visor (1.2.0) | Lint, pruebas y captura del visor en Chromium | Probar en WordPress y celular |
 | 2026-12-28 | Claude-D | Botón para copiar el shortcode y versión en la URL de la vista previa | Lint y pruebas locales; el botón no se probó en navegador | Probar en WordPress; confirmar si el 404 de la vista previa persiste |

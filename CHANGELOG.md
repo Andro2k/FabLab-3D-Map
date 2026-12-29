@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.3.0] - sin publicar
+
+### Añadido
+- Shortcodes `[fablab_plano]`, `[fablab_zonas]` y `[fablab_zona id="…"]`, con su lista en el panel.
+
+### Cambiado
+- Los datos de las zonas están en `public/viewer/zonas.js`.
+
 ## [1.2.0] - sin publicar
 
 ### Añadido

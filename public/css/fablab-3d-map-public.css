@@ -17,3 +17,55 @@
 		background: #f8f9fa;
 	}
 }
+
+.fablab-zonas {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fablab-zona {
+	padding: 16px;
+	border: 1px solid #2a2c30;
+	border-top: 4px solid;
+	border-radius: 12px;
+	background: #18191c;
+	color: #d1d5db;
+}
+
+.fablab-zona h3 {
+	margin: 6px 0;
+	color: #f3f4f6;
+	font-size: 1.05rem;
+}
+
+.fablab-zona__categoria,
+.fablab-zona__lugar {
+	font-size: 0.85rem;
+	opacity: 0.8;
+}
+
+.fablab-zonas--claro .fablab-zona {
+	border-color: #dde1e6;
+	background: #fff;
+	color: #4b5563;
+}
+
+.fablab-zonas--claro h3 {
+	color: #17283a;
+}
+
+@media (prefers-color-scheme: light) {
+	.fablab-zonas--auto .fablab-zona {
+		border-color: #dde1e6;
+		background: #fff;
+		color: #4b5563;
+	}
+
+	.fablab-zonas--auto h3 {
+		color: #17283a;
+	}
+}

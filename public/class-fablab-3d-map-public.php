@@ -63,12 +63,15 @@ class Fablab_3d_Map_Public {
 	}
 
 	/**
-	 * Registra el shortcode [fablab_mapa].
+	 * Registra los shortcodes del mapa.
 	 *
 	 * @since    1.0.0
 	 */
 	public function register_shortcode() {
 		add_shortcode( 'fablab_mapa', array( $this, 'render_shortcode' ) );
+		add_shortcode( 'fablab_plano', array( $this, 'render_plano' ) );
+		add_shortcode( 'fablab_zona', array( $this, 'render_zona' ) );
+		add_shortcode( 'fablab_zonas', array( $this, 'render_zonas' ) );
 	}
 
 	/**
@@ -83,13 +86,98 @@ class Fablab_3d_Map_Public {
 	}
 
 	/**
-	 * Devuelve el HTML del mapa. Atributos opcionales: altura (px) y tema.
+	 * Devuelve las zonas del laboratorio, leídas del mismo archivo que usa el visor.
+	 *
+	 * @since    1.3.0
+	 * @return   array
+	 */
+	public static function get_zonas() {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Archivo local del plugin.
+		$js    = (string) file_get_contents( __DIR__ . '/viewer/zonas.js' );
+		$start = strpos( $js, '[' );
+		$end   = strrpos( $js, ']' );
+		$zonas = false === $start ? null : json_decode( substr( $js, $start, $end - $start + 1 ), true );
+
+		return is_array( $zonas ) ? $zonas : array();
+	}
+
+	/**
+	 * Devuelve el HTML del mapa completo. Atributos opcionales: altura (px) y tema.
 	 *
 	 * @since    1.0.0
 	 * @param    array|string $atts    Atributos del shortcode.
 	 * @return   string
 	 */
 	public function render_shortcode( $atts ) {
+		return $this->render_viewer( $atts, 'fablab_mapa' );
+	}
+
+	/**
+	 * Shortcode [fablab_plano]: solo el espacio 3D.
+	 *
+	 * @since    1.3.0
+	 * @param    array|string $atts    Atributos del shortcode.
+	 * @return   string
+	 */
+	public function render_plano( $atts ) {
+		return $this->render_viewer( $atts, 'fablab_plano', '&vista=plano' );
+	}
+
+	/**
+	 * Shortcode [fablab_zona id="..."]: el 3D enfocado en una zona, con su descripción.
+	 *
+	 * @since    1.3.0
+	 * @param    array|string $atts    Atributos del shortcode.
+	 * @return   string Vacío (comentario HTML) si la zona no existe.
+	 */
+	public function render_zona( $atts ) {
+		$id = isset( $atts['id'] ) ? $atts['id'] : '';
+
+		if ( ! in_array( $id, array_column( self::get_zonas(), 'slug' ), true ) ) {
+			return '<!-- fablab_zona: id no válido -->';
+		}
+
+		return $this->render_viewer( $atts, 'fablab_zona', '&vista=zona&zona=' . $id );
+	}
+
+	/**
+	 * Shortcode [fablab_zonas]: tarjetas de todas las zonas, sin 3D.
+	 *
+	 * @since    1.3.0
+	 * @param    array|string $atts    Atributos del shortcode.
+	 * @return   string
+	 */
+	public function render_zonas( $atts ) {
+		$options = (array) get_option( 'fablab_3d_map_options', array() );
+		$atts    = shortcode_atts( array( 'tema' => isset( $options['tema'] ) ? $options['tema'] : 'oscuro' ), $atts, 'fablab_zonas' );
+		$cards   = '';
+
+		wp_enqueue_style( $this->plugin_name );
+
+		foreach ( self::get_zonas() as $zona ) {
+			$cards .= sprintf(
+				'<li class="fablab-zona" style="border-top-color:%1$s"><span class="fablab-zona__categoria">%2$s</span><h3>%3$s</h3><p class="fablab-zona__lugar">%4$s</p><p>%5$s</p></li>',
+				esc_attr( $zona['color'] ),
+				esc_html( $zona['category'] ),
+				esc_html( $zona['name'] ),
+				esc_html( $zona['location'] ),
+				esc_html( $zona['desc'] )
+			);
+		}
+
+		return '<ul class="fablab-zonas fablab-zonas--' . self::sanitize_tema( $atts['tema'] ) . '">' . $cards . '</ul>';
+	}
+
+	/**
+	 * Arma el iframe del visor.
+	 *
+	 * @since    1.3.0
+	 * @param    array|string $atts         Atributos del shortcode.
+	 * @param    string       $shortcode    Nombre del shortcode.
+	 * @param    string       $query        Parámetros extra para el visor.
+	 * @return   string
+	 */
+	private function render_viewer( $atts, $shortcode, $query = '' ) {
 		$options = (array) get_option( 'fablab_3d_map_options', array() );
 		$default = isset( $options['altura'] ) ? $options['altura'] : 640;
 		$corners = isset( $options['esquinas'] ) && ! $options['esquinas'] ? 'border-radius:0;' : '';
@@ -100,7 +188,7 @@ class Fablab_3d_Map_Public {
 				'tema'   => $tema,
 			),
 			$atts,
-			'fablab_mapa'
+			$shortcode
 		);
 		$tema    = self::sanitize_tema( $atts['tema'] );
 		$height  = max( 320, absint( $atts['altura'] ) );
@@ -109,7 +197,7 @@ class Fablab_3d_Map_Public {
 
 		return sprintf(
 			'<iframe class="fablab-3d-map fablab-3d-map--%5$s" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx;%4$s"></iframe>',
-			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version . '&tema=' . $tema ),
+			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version . '&tema=' . $tema . $query ),
 			esc_attr__( 'Mapa 3D del laboratorio', 'fablab-3d-map' ),
 			$height,
 			$corners,
