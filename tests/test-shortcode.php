@@ -10,6 +10,9 @@
 function shortcode_atts( $pairs, $atts ) {
 	return array_merge( $pairs, (array) $atts );
 }
+function get_option( $name, $fallback = false ) {
+	return $fallback;
+}
 function absint( $value ) {
 	return abs( (int) $value );
 }

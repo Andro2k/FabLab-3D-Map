@@ -79,16 +79,20 @@ class Fablab_3d_Map_Public {
 	 * @return   string
 	 */
 	public function render_shortcode( $atts ) {
-		$atts   = shortcode_atts( array( 'altura' => 640 ), $atts, 'fablab_mapa' );
-		$height = max( 320, absint( $atts['altura'] ) );
+		$options = (array) get_option( 'fablab_3d_map_options', array() );
+		$default = isset( $options['altura'] ) ? $options['altura'] : 640;
+		$corners = isset( $options['esquinas'] ) && ! $options['esquinas'] ? 'border-radius:0;' : '';
+		$atts    = shortcode_atts( array( 'altura' => $default ), $atts, 'fablab_mapa' );
+		$height  = max( 320, absint( $atts['altura'] ) );
 
 		wp_enqueue_style( $this->plugin_name );
 
 		return sprintf(
-			'<iframe class="fablab-3d-map" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx"></iframe>',
+			'<iframe class="fablab-3d-map" src="%1$s" title="%2$s" loading="lazy" allowfullscreen style="height:%3$dpx;%4$s"></iframe>',
 			esc_url( plugin_dir_url( __FILE__ ) . 'viewer/mapa.html?ver=' . $this->version ),
 			esc_attr__( 'Mapa 3D del laboratorio', 'fablab-3d-map' ),
-			$height
+			$height,
+			$corners
 		);
 	}
 }

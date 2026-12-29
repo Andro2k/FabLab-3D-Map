@@ -78,6 +78,7 @@ class Fablab_3d_Map {
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
+		$this->define_update_hooks();
 	}
 
 	/**
@@ -121,6 +122,8 @@ class Fablab_3d_Map {
 		 */
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-fablab-3d-map-public.php';
 
+		require_once plugin_dir_path( __DIR__ ) . 'includes/class-fablab-3d-map-updater.php';
+
 		$this->loader = new Fablab_3d_Map_Loader();
 	}
 
@@ -141,6 +144,20 @@ class Fablab_3d_Map {
 	}
 
 	/**
+	 * Registra los hooks de actualización desde GitHub.
+	 *
+	 * @since    1.1.0
+	 * @access   private
+	 */
+	private function define_update_hooks() {
+		$updater = new Fablab_3d_Map_Updater( plugin_basename( dirname( __DIR__ ) . '/fablab-3d-map.php' ), $this->get_version() );
+
+		$this->loader->add_filter( 'update_plugins_github.com', $updater, 'check_update', 10, 3 );
+		$this->loader->add_action( 'admin_post_fablab_3d_map_check', $updater, 'check_now' );
+		$this->loader->add_action( 'fablab_3d_map_admin_updates', $updater, 'render_section' );
+	}
+
+	/**
 	 * Register all of the hooks related to the admin area functionality
 	 * of the plugin.
 	 *
@@ -152,7 +169,8 @@ class Fablab_3d_Map {
 		$plugin_admin = new Fablab_3d_Map_Admin( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
+		$this->loader->add_action( 'admin_menu', $plugin_admin, 'add_menu' );
+		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings' );
 	}
 
 	/**
